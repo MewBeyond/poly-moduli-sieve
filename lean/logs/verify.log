@@ -1,0 +1,764 @@
+PASS source scan including comments (58 files)
+Lean 4.24.0, fresh build with --trust=0 -DwarningAsError=true
+PASS ModularBoxes/Definitions.lean
+PASS ModularBoxes/Interfaces.lean
+PASS ModularBoxes/Witness.lean
+PASS ModularBoxes/Grid.lean
+PASS ModularBoxes/RootDistance.lean
+PASS ModularBoxes/ArchBounds.lean
+PASS Radical/Base.lean
+PASS Radical/Plane.lean
+PASS Radical/Basis.lean
+PASS Radical/Arcs.lean
+PASS Radical/Tones.lean
+PASS Radical/Parseval.lean
+PASS Radical/Variation.lean
+PASS Radical/Sampling.lean
+PASS PolySieve/Resultant.lean
+PASS PolySieve/CriticalValues.lean
+PASS PolySieve/Pullback.lean
+PASS PolySieve/RadicalBudget.lean
+PASS PolySieve/Weight.lean
+PASS PolySieve/Rigidity.lean
+PASS PolySieve/Projection.lean
+PASS PolySieve/Direction.lean
+PASS PolySieve/Transport.lean
+PASS PolySieve/Change.lean
+PASS PolySieve/Form.lean
+PASS PolySieve/Height.lean
+PASS PolySieve/BoxCount.lean
+PASS PolySieve/Lattice.lean
+PASS PolySieve/Tiles.lean
+PASS PolySieve/Growth.lean
+PASS PolySieve/Scale.lean
+PASS PolySieve/Block.lean
+PASS PolySieve/Dyadic.lean
+PASS PolySieve/Sieve.lean
+PASS PolySieve/Inputs.lean
+PASS PolySieve/LocalCount.lean
+PASS PolySieve/GlobalCount.lean
+PASS PolySieve/Order.lean
+PASS PolySieve/Padding.lean
+PASS PolySieve/CriticalLength.lean
+PASS PolySieve/Probe.lean
+PASS PolySieve/Congruence.lean
+PASS PolySieve/Progressions.lean
+PASS PolySieve/StepSize.lean
+PASS PolySieve/Shifted.lean
+PASS PolySieve/ShiftCluster.lean
+PASS PolySieve/Corollary.lean
+PASS PolySieve/Cubic.lean
+PASS PolySieve/Divisors.lean
+PASS PolySieve/Products.lean
+PASS PolySieve/Multiplicity.lean
+PASS PolySieve/BoxUpper.lean
+PASS PolySieve/BoxLower.lean
+PASS PolySieve/Box.lean
+PASS PolySieve/Excess.lean
+PASS PolySieve/Obstruction.lean
+PASS PolySieve/ProductPolynomial.lean
+def ModularBoxes.TwoDimVojtaReduction : Prop :=
+∀ (d : ℕ),
+  1 ≤ d →
+    ∀ (B ξ : ℝ),
+      1 ≤ B →
+        0 < ξ →
+          ∃ r,
+            ∀ (P U W : ℝ),
+              2 ≤ P →
+                1 ≤ U →
+                  1 ≤ W →
+                    U ≤ P ^ B →
+                      W ≤ P ^ B →
+                        ∀ (F : ModularBoxes.Bi ℤ) (S : Finset ℕ),
+                          F ≠ 0 →
+                            ModularBoxes.DegreeLE F d →
+                              ModularBoxes.HeightLE F (P ^ B) →
+                                ModularBoxes.PrimeBudget S (P ^ B) →
+                                  ∃ Q,
+                                    Q ≠ 0 ∧
+                                      ModularBoxes.DegreeLE Q r ∧
+                                        ∀ (z : ModularBoxes.Point),
+                                          ModularBoxes.LargeDen F S P ξ U W z → ModularBoxes.Incident Q z
+def ModularBoxes.CurveIntegralParametrisation : Prop :=
+∀ (r : ℕ),
+  1 ≤ r →
+    ∀ (B : ℝ),
+      0 < B →
+        ∃ L,
+          ∀ (η : ℝ),
+            0 < η →
+              ∃ K,
+                0 < K ∧
+                  ∀ (P : ℝ),
+                    2 ≤ P →
+                      ∀ (Q : ModularBoxes.Bi ℂ),
+                        Q ≠ 0 →
+                          ModularBoxes.DegreeLE Q r →
+                            ∀ (s : ModularBoxes.Points),
+                              (∀ z ∈ s, ModularBoxes.InRange (P ^ B) (P ^ B) z ∧ ModularBoxes.Incident Q z) →
+                                ∃ parts,
+                                  ModularBoxes.IsPartition s parts ∧
+                                    ↑parts.card ≤ K * P ^ η ∧ ∀ u ∈ parts, ModularBoxes.CurvePiece Q r (P ^ L) u
+def ModularBoxes.BirationalComponent : ModularBoxes.Bi ℂ → Polynomial ℤ → Polynomial ℤ → Prop :=
+fun Q V N =>
+  ModularBoxes.substitute V N Q = 0 ∧
+    ∃ A B,
+      ModularBoxes.substitute V N B ≠ 0 ∧ ModularBoxes.substitute V N A = Polynomial.X * ModularBoxes.substitute V N B
+def PolySieve.CriticalRoots : Polynomial ℤ → Polynomial ℤ → Prop :=
+fun f D =>
+  ∀ (y : ℂ),
+    Polynomial.eval y (PolySieve.cx (PolySieve.ratPoly D)) = 0 ↔
+      ∃ x,
+        Polynomial.eval x (Polynomial.derivative (PolySieve.cx (PolySieve.ratPoly f))) = 0 ∧
+          Polynomial.eval x (PolySieve.cx (PolySieve.ratPoly f)) = y
+structure PolySieve.CriticalData (f : Polynomial ℤ) : Type
+number of parameters: 1
+fields:
+  PolySieve.CriticalData.D : Polynomial ℤ
+  PolySieve.CriticalData.prim : self.D.IsPrimitive
+  PolySieve.CriticalData.degree : 0 < self.D.natDegree
+  PolySieve.CriticalData.sep : (PolySieve.ratPoly self.D).Separable
+  PolySieve.CriticalData.roots : PolySieve.CriticalRoots f self.D
+  PolySieve.CriticalData.res : self.D.resultant (Polynomial.derivative self.D) ≠ 0
+  PolySieve.CriticalData.J₀ : Polynomial ℤ
+  PolySieve.CriticalData.simpRoots : (PolySieve.ratPoly self.J₀).Separable
+  PolySieve.CriticalData.c : ℤ
+  PolySieve.CriticalData.nz : self.c ≠ 0
+  PolySieve.CriticalData.eq : Polynomial.C self.c * self.D.comp f = Polynomial.derivative f * self.J₀
+  PolySieve.CriticalData.b : ℤ
+  PolySieve.CriticalData.bnz : self.b ≠ 0
+  PolySieve.CriticalData.div : self.D.comp f ∣ Polynomial.C self.b * self.J₀ ^ f.natDegree
+constructor:
+  PolySieve.CriticalData.mk {f : Polynomial ℤ} (D : Polynomial ℤ) (prim : D.IsPrimitive) (degree : 0 < D.natDegree)
+    (sep : (PolySieve.ratPoly D).Separable) (roots : PolySieve.CriticalRoots f D)
+    (res : D.resultant (Polynomial.derivative D) ≠ 0) (J₀ : Polynomial ℤ) (simpRoots : (PolySieve.ratPoly J₀).Separable)
+    (c : ℤ) (nz : c ≠ 0) (eq : Polynomial.C c * D.comp f = Polynomial.derivative f * J₀) (b : ℤ) (bnz : b ≠ 0)
+    (div : D.comp f ∣ Polynomial.C b * J₀ ^ f.natDegree) : PolySieve.CriticalData f
+def PolySieve.Weight : {R : Type} → [inst : CommRing R] → ModularBoxes.Bi R → ℕ → ℕ → Prop :=
+fun {R} [CommRing R] P k d => ∀ (i j : ℕ), d < i + k * j → ModularBoxes.bcoeff P i j = 0
+def PolySieve.BoxBound : Type → {f : Polynomial ℤ} → PolySieve.CriticalData f → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun α {f} c B ξ η K P =>
+  ∀ (A A' b : ℤ) (U V R H : ℝ),
+    A.gcd A' = 1 →
+      1 ≤ H →
+        |↑A| ≤ H →
+          |↑A'| ≤ H →
+            |↑b| ≤ H →
+              PolySieve.magnitude c.D * H ^ c.D.natDegree ≤ P ^ B →
+                1 ≤ U →
+                  1 ≤ V →
+                    1 ≤ R →
+                      U ≤ P ^ B →
+                        V ≤ P ^ B →
+                          U ≤ R ^ f.natDegree →
+                            V ≤ R ^ f.natDegree →
+                              ∀ (s : Finset α) (q u v : α → ℤ),
+                                Set.InjOn q ↑s →
+                                  (∀ i ∈ s,
+                                      Polynomial.eval (q i) f = A * u i + A' * v i + b ∧
+                                        Polynomial.eval (Polynomial.eval (q i) f) c.D ≠ 0 ∧
+                                          ↑(q i).natAbs ≤ P ∧
+                                            ModularBoxes.InRange U V (u i, v i) ∧
+                                              c.loss * (U * V * P ^ ξ) <
+                                                |↑(Polynomial.eval (q i) (Polynomial.derivative f))|) →
+                                    ↑s.card ≤ K * P ^ η * R
+def PolySieve.Dyadic : Type → Polynomial ℤ → ℝ → ℝ → ℝ → Prop :=
+fun α f δ K P =>
+  ∀ (N R θ : ℝ),
+    P ^ (f.natDegree + 1) ≤ N →
+      1 ≤ R →
+        P ^ (2 * f.natDegree) ≤ R ^ f.natDegree * N →
+          ∀ (s : Finset α) (q a : α → ℤ),
+            Set.InjOn q ↑s →
+              (∀ i ∈ s,
+                  P / 2 < ↑(q i) ∧
+                    ↑(q i) ≤ P ∧
+                      0 < Polynomial.eval (q i) f ∧
+                        (Polynomial.eval (q i) f).gcd (a i) = 1 ∧ |↑(a i) / ↑(Polynomial.eval (q i) f) - θ| ≤ 1 / N) →
+                ↑s.card ≤ K * P ^ δ * R
+def PolySieve.LocalBound : Polynomial ℤ → ℝ → ℝ → ℝ → Prop :=
+fun f δ K P =>
+  ∀ (N R θ : ℝ),
+    P ^ (f.natDegree + 1) ≤ N →
+      1 ≤ R →
+        P ^ (2 * f.natDegree) ≤ R ^ f.natDegree * N →
+          ∀ t ⊆ PolySieve.nodes (PolySieve.inputs f P) (PolySieve.modulus f),
+            (∀ i ∈ t, RadicalSieve.OnArc θ (1 / N) (PolySieve.position (PolySieve.modulus f) i)) →
+              (∀ i ∈ t, P / 2 < ↑i.fst) → ↑t.card ≤ K * P ^ δ * R
+def RadicalSieve.phase : ℝ → ℂ :=
+fun w => Complex.exp (2 * ↑Real.pi * Complex.I * ↑w)
+def RadicalSieve.signal : ℤ → ℕ → (ℤ → ℂ) → ℝ → ℂ :=
+fun M N z w => ∑ j ∈ Finset.range N, z (M + ↑(j + 1)) * RadicalSieve.phase (↑(M + ↑(j + 1)) * w)
+def RadicalSieve.energy : ℤ → ℕ → (ℤ → ℂ) → ℝ :=
+fun M N z => RadicalSieve.mass N (RadicalSieve.coeff M z)
+def PolySieve.reduced : ℕ → Finset ℕ :=
+fun b => {a ∈ Finset.Icc 1 b | a.Coprime b}
+def PolySieve.inputs : Polynomial ℤ → ℝ → Finset ℕ :=
+fun f Q => {q ∈ Finset.Icc 1 ⌊Q⌋₊ | 1 ≤ Polynomial.eval (↑q) f}
+def PolySieve.modulus : Polynomial ℤ → ℕ → ℕ :=
+fun f q => (Polynomial.eval (↑q) f).toNat
+def PolySieve.familySum : {ι : Type} → Finset ι → (ι → ℕ) → ℤ → ℕ → (ℤ → ℂ) → ℝ :=
+fun {ι} S b M N z => ∑ i ∈ S, PolySieve.modulusSum M N z (b i)
+def PolySieve.ratios : {ι : Type} → Finset ι → (ι → ℕ) → ℕ → Set ℝ :=
+fun {ι} S b N =>
+  {v | ∃ M z, 0 < RadicalSieve.energy M N z ∧ v = PolySieve.familySum S b M N z / RadicalSieve.energy M N z}
+def PolySieve.best : {ι : Type} → Finset ι → (ι → ℕ) → ℕ → ℝ :=
+fun {ι} S b N => sSup (PolySieve.ratios S b N)
+def PolySieve.delta : Polynomial ℤ → ℝ → ℕ → ℝ :=
+fun f Q => PolySieve.best (PolySieve.inputs f Q) (PolySieve.modulus f)
+def PolySieve.mainTerm : ℕ → ℝ → ℝ → ℝ :=
+fun k Q N => N + Q ^ 2 * N ^ (1 - 1 / ↑k)
+def PolySieve.shifted : ℕ → ℤ → ℤ → ℤ → ℤ → Polynomial ℤ :=
+fun k a b r c => Polynomial.C a * (Polynomial.C b * Polynomial.X + Polynomial.C r) ^ k + Polynomial.C c
+def PolySieve.companion : ℕ → (l : ℕ) → MvPolynomial (Fin l) ℤ :=
+fun h l => (∏ i, MvPolynomial.X i) ^ h + 1
+def PolySieve.box : (l : ℕ) → ℝ → Finset (PolySieve.Tuple l) :=
+fun l Q => PolySieve.tuples l (Finset.Ico ⌈Q⌉₊ ⌈2 * Q⌉₊)
+def PolySieve.productModulus : {l : ℕ} → ℕ → PolySieve.Tuple l → ℕ :=
+fun {l} h x => PolySieve.productValue x ^ h + 1
+def PolySieve.boxDelta : ℕ → ℕ → ℝ → ℕ → ℝ :=
+fun h l Q => PolySieve.best (PolySieve.box l Q) (PolySieve.productModulus h)
+def PolySieve.fibre : ℕ → (l : ℕ) → ℝ → ℤ → Finset (PolySieve.Tuple l) :=
+fun h l Q z => {x ∈ PolySieve.box l Q | ↑(PolySieve.productModulus h x) = z}
+def PolySieve.rStar : ℕ → ℕ → ℝ → ℕ :=
+fun h l Q => (PolySieve.box l Q).sup fun x => (PolySieve.fibre h l Q ↑(PolySieve.productModulus h x)).card
+def PolySieve.criticalN : ℕ → ℕ → ℝ → ℕ :=
+fun h l Q => ⌈Q ^ (h * l + l)⌉₊
+def PolySieve.gainExp : ℕ → ℕ → ℝ :=
+fun h l => ↑l * (1 - 1 / ↑h)
+def PolySieve.benchmark : ℕ → ℕ → ℝ → ℝ :=
+fun h l Q => ↑(PolySieve.rStar h l Q) * (↑(PolySieve.criticalN h l Q) + Q ^ (h * l + l))
+ModularBoxes.reduction_interface_exact : ModularBoxes.TwoDimVojtaReduction ↔ ModularBoxes.EquationStatement
+'ModularBoxes.reduction_interface_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ModularBoxes.curve_interface_exact : ModularBoxes.CurveIntegralParametrisation ↔ ModularBoxes.PartitionStatement
+'ModularBoxes.curve_interface_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ModularBoxes.reduction_witness :
+  ∃ F,
+    F ≠ 0 ∧
+      ModularBoxes.DegreeLE F 1 ∧
+        ModularBoxes.HeightLE F (2 ^ 3) ∧
+          ModularBoxes.PrimeBudget {2} (2 ^ 3) ∧ ModularBoxes.LargeDen F {2} 2 1 1 1 (0, 1)
+'ModularBoxes.reduction_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+ModularBoxes.curve_witness :
+  ∃ Q s,
+    Q ≠ 0 ∧
+      ModularBoxes.DegreeLE Q 1 ∧
+        Finset.card s = 2 ∧
+          (∀ z ∈ s, ModularBoxes.InRange 2 2 z ∧ ModularBoxes.Incident Q z ∧ ModularBoxes.InBox (-1) 0 2 z) ∧
+            ModularBoxes.CurvePiece Q 1 2 s
+'ModularBoxes.curve_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+ModularBoxes.near_root {K : Type} [NormedField K] [CharZero K] (g : Polynomial ℤ)
+  (hs : Polynomial.Splits (RingHom.id K) (ModularBoxes.overField K g)) (x : ℤ) {R : ℝ} (hr : 0 ≤ R)
+  (h : ‖↑(Polynomial.eval x g)‖ < ‖↑g.leadingCoeff‖ * R ^ g.natDegree) :
+  ∃ z ∈ (ModularBoxes.overField K g).roots, ‖↑x - z‖ < R
+'ModularBoxes.near_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+ModularBoxes.arch_bound (g : Polynomial ℤ) (hg : 0 < g.natDegree) (s : Finset ℤ) {R : ℝ} (hr : 1 ≤ R)
+  (he : ∀ x ∈ s, ↑(Polynomial.eval x g).natAbs ≤ ↑g.leadingCoeff.natAbs * R ^ g.natDegree) :
+  ↑s.card ≤ ↑g.natDegree * (5 * R)
+'ModularBoxes.arch_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.sylvester_identity {R : Type} [CommRing R] {m n : ℕ} [Nontrivial R] {f g w : Polynomial R} (hm : 0 < m)
+  (hf : f.natDegree ≤ m) (hg : g.natDegree ≤ n) (hw : w.natDegree < n + m) {x : Fin (n + m) → R}
+  (hx : (f.sylvester g m n).mulVec x = fun i => w.coeff ↑i) :
+  PolySieve.polyVec (x ∘ Fin.castAdd m) * f + PolySieve.polyVec (x ∘ Fin.natAdd n) * g = w
+'PolySieve.sylvester_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.resultant_ne {R : Type} [CommRing R] {m n : ℕ} [IsDomain R] {f g : Polynomial R} (hm : 0 < m)
+  (hf : f.natDegree = m) (hg : g.natDegree ≤ n) (hc : IsCoprime f g) : f.resultant g m n ≠ 0
+'PolySieve.resultant_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.criticalRes_roots (f : Polynomial ℚ) (hf : 2 ≤ f.natDegree) (y : ℂ) :
+  Polynomial.eval y (PolySieve.cx (PolySieve.criticalRes f)) = 0 ↔
+    ∃ x, Polynomial.eval x (Polynomial.derivative (PolySieve.cx f)) = 0 ∧ Polynomial.eval x (PolySieve.cx f) = y
+'PolySieve.criticalRes_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.criticalRes_ne (f : Polynomial ℚ) (hf : 2 ≤ f.natDegree) : PolySieve.criticalRes f ≠ 0
+'PolySieve.criticalRes_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.critical_poly (f : Polynomial ℤ) (hf : 2 ≤ f.natDegree) :
+  ∃ D, D.IsPrimitive ∧ 0 < D.natDegree ∧ (PolySieve.ratPoly D).Separable ∧ PolySieve.CriticalRoots f D
+'PolySieve.critical_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.deriv_order {F D : Polynomial ℂ} (hf : 0 < F.natDegree) (hd : 0 < D.natDegree) (hs : D.Separable) {x : ℂ}
+  (hx : (D.comp F).IsRoot x) :
+  Polynomial.rootMultiplicity x (D.comp F) = Polynomial.rootMultiplicity x (Polynomial.derivative F) + 1
+'PolySieve.deriv_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.pullback_complex {F D : Polynomial ℂ} (hf : 2 ≤ F.natDegree) (hd : 0 < D.natDegree) (hs : D.Separable)
+  (hr : ∀ (x : ℂ), (Polynomial.derivative F).IsRoot x → (D.comp F).IsRoot x) :
+  Polynomial.derivative F ∣ D.comp F ∧
+    ∀ (H : Polynomial ℂ), D.comp F = Polynomial.derivative F * H → H.Separable ∧ D.comp F ∣ H ^ F.natDegree
+'PolySieve.pullback_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.pullback_rat {f D : Polynomial ℤ} (hf : 2 ≤ f.natDegree) (hd : 0 < D.natDegree)
+  (hs : (PolySieve.ratPoly D).Separable) (hr : PolySieve.CriticalRoots f D) :
+  ∃ H,
+    PolySieve.ratPoly (D.comp f) = PolySieve.ratPoly (Polynomial.derivative f) * H ∧
+      H.Separable ∧ PolySieve.ratPoly (D.comp f) ∣ H ^ f.natDegree
+'PolySieve.pullback_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.resultant_integral_ne (D : Polynomial ℤ) (hd : 0 < D.natDegree) (hs : (PolySieve.ratPoly D).Separable) :
+  D.resultant (Polynomial.derivative D) ≠ 0
+'PolySieve.resultant_integral_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.critical_values (f : Polynomial ℤ) (hf : 2 ≤ f.natDegree) : Nonempty (PolySieve.CriticalData f)
+'PolySieve.critical_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.radical_bound {a b t : ℤ} {k : ℕ} (hb : b ≠ 0) (ht : t ≠ 0) (h : a ∣ b * t ^ k) :
+  ModularBoxes.outsideRad ∅ a ≤ b.natAbs * t.natAbs
+'PolySieve.radical_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.CriticalData.rad_bound {f : Polynomial ℤ} (c : PolySieve.CriticalData f) (q : ℤ)
+  (hj : Polynomial.eval (Polynomial.eval q f) c.D ≠ 0) :
+  (Polynomial.eval q (Polynomial.derivative f)).natAbs *
+      ModularBoxes.outsideRad ∅ (Polynomial.eval (Polynomial.eval q f) c.D) ≤
+    c.b.natAbs * c.c.natAbs * (Polynomial.eval (Polynomial.eval q f) c.D).natAbs
+'PolySieve.CriticalData.rad_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.gcd_res (D : Polynomial ℤ) (hd : 0 < D.natDegree) (z A B : ℤ) (hab : A.gcd B = 1) {m : ℕ}
+  (hm : m ∣ (Polynomial.eval z D).natAbs) (hu : m ∣ (A * Polynomial.eval z (Polynomial.derivative D)).natAbs)
+  (hv : m ∣ (B * Polynomial.eval z (Polynomial.derivative D)).natAbs) :
+  m ∣ (D.resultant (Polynomial.derivative D)).natAbs
+'PolySieve.gcd_res' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.CriticalData.hit {f : Polynomial ℤ} (c : PolySieve.CriticalData f) {F : ModularBoxes.Bi ℤ}
+  {z : ModularBoxes.Point} {U W X₀ ξ : ℝ} (hi : ModularBoxes.InRange U W z) {q A B : ℤ} (hab : A.gcd B = 1)
+  (he : ModularBoxes.value F z = Polynomial.eval (Polynomial.eval q f) c.D) (hj : ModularBoxes.value F z ≠ 0)
+  (hu : ModularBoxes.du F z = A * Polynomial.eval (Polynomial.eval q f) (Polynomial.derivative c.D))
+  (hv : ModularBoxes.dv F z = B * Polynomial.eval (Polynomial.eval q f) (Polynomial.derivative c.D))
+  (h : c.loss * (U * W * X₀ ^ ξ) < |↑(Polynomial.eval q (Polynomial.derivative f))|) :
+  ModularBoxes.LargeDen F ∅ X₀ ξ U W z
+'PolySieve.CriticalData.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.top_after_substitution {L T : Polynomial ℤ} {P : ModularBoxes.Bi ℂ} {k d : ℕ} (h : PolySieve.Weight P k d)
+  (hk : 1 ≤ k) (hL : 0 < L.natDegree) (hT : T.natDegree < k * L.natDegree) :
+  (ModularBoxes.substitute L T P).coeff (d * L.natDegree) =
+    ModularBoxes.bcoeff P d 0 * (ModularBoxes.overField ℂ L).leadingCoeff ^ d
+'PolySieve.top_after_substitution' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.weight_rigidity {L T : Polynomial ℤ} {P : ModularBoxes.Bi ℂ} {k d : ℕ} (h : PolySieve.Weight P k d)
+  (hk : 1 ≤ k) (ht : ModularBoxes.bcoeff P d 0 ≠ 0) (hL : 0 < L.natDegree) (h0 : ModularBoxes.substitute L T P = 0) :
+  k * L.natDegree ≤ T.natDegree ∧ T ≠ 0
+'PolySieve.weight_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.piece_projection {P : ModularBoxes.Bi ℂ} {k d m : ℕ} {R M : ℝ} (hk : 1 ≤ k) (hm : 1 ≤ m)
+  (hw : PolySieve.Weight P k d) (ht : ModularBoxes.bcoeff P d 0 ≠ 0) (hR : 1 ≤ R) {s : ModularBoxes.Points}
+  (hp : ModularBoxes.CurvePiece P m M s) (hs : ∀ z ∈ s, ↑z.2.natAbs ≤ R ^ k) :
+  ↑(Finset.image Prod.fst s).card ≤ ↑m * (5 * R)
+'PolySieve.piece_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.projected_count {k m : ℕ} (W : ModularBoxes.CurveIntegralParametrisation) (hk : 1 ≤ k) (hm : 1 ≤ m) {B η : ℝ}
+  (hB : 0 < B) (hη : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (X₀ R : ℝ),
+        2 ≤ X₀ →
+          1 ≤ R →
+            ∀ (d : ℕ) (P : ModularBoxes.Bi ℂ),
+              d ≤ m →
+                PolySieve.Weight P k d →
+                  ModularBoxes.bcoeff P d 0 ≠ 0 →
+                    ∀ (s : ModularBoxes.Points),
+                      (∀ z ∈ s,
+                          ModularBoxes.InRange (X₀ ^ B) (X₀ ^ B) z ∧ ModularBoxes.Incident P z ∧ ↑z.2.natAbs ≤ R ^ k) →
+                        ↑(Finset.image Prod.fst s).card ≤ K * X₀ ^ η * R
+'PolySieve.projected_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.weighted_projection {k d : ℕ} (W : ModularBoxes.CurveIntegralParametrisation) (hk : 1 ≤ k) (hd : 1 ≤ d)
+  {B η : ℝ} (hB : 0 < B) (hη : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (X₀ T : ℝ),
+        2 ≤ X₀ →
+          1 ≤ T →
+            T ≤ X₀ ^ B →
+              ∀ (P : ModularBoxes.Bi ℂ),
+                PolySieve.Weight P k (k * d) →
+                  ModularBoxes.bcoeff P (k * d) 0 ≠ 0 →
+                    ∀ (s : ModularBoxes.Points),
+                      (∀ z ∈ s, ModularBoxes.InRange (X₀ ^ B) T z ∧ ModularBoxes.Incident P z) →
+                        ↑(Finset.image Prod.fst s).card ≤ K * X₀ ^ η * (1 + T ^ (1 / ↑k)) ∧
+                          (Set.InjOn Prod.fst ↑s → ↑(Finset.card s) ≤ K * X₀ ^ η * (1 + T ^ (1 / ↑k)))
+'PolySieve.weighted_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.choose_direction {P : ModularBoxes.Bi ℚ} {r : ℕ} (hp : P ≠ 0) (hr : ModularBoxes.DegreeLE P r) {A B : ℤ}
+  (hab : A.gcd B = 1) :
+  ∃ d ≤ r,
+    ModularBoxes.DegreeLE P d ∧ ∃ s ≤ d + 1, ↑B - ↑s * ↑A ≠ 0 ∧ Polynomial.eval (-↑s) (PolySieve.direction P d) ≠ 0
+'PolySieve.choose_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.transport_top {U V : ModularBoxes.Bi ℂ} {k : ℕ} (P : ModularBoxes.Bi ℚ) (d : ℕ) (hk : 0 < k)
+  (hu : PolySieve.Weight U k k) (hv : PolySieve.Weight V k k) (x : ℂ)
+  (he : ModularBoxes.bcoeff U k 0 = x * ModularBoxes.bcoeff V k 0) :
+  ModularBoxes.bcoeff (PolySieve.transport P d U V) (k * d) 0 =
+    Polynomial.eval x (PolySieve.direction P d) * ModularBoxes.bcoeff V k 0 ^ d
+'PolySieve.transport_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.change_coordinates {r : ℕ} {f : Polynomial ℤ} (hf : 1 ≤ f.natDegree) {P : ModularBoxes.Bi ℚ} (hp : P ≠ 0)
+  (hr : ModularBoxes.DegreeLE P r) {A B : ℤ} (c : ℤ) (hab : A.gcd B = 1) :
+  ∃ s ≤ r + 1,
+    ∃ d ≤ f.natDegree * r,
+      ∃ H,
+        PolySieve.Weight H f.natDegree d ∧
+          ModularBoxes.bcoeff H d 0 ≠ 0 ∧
+            ∀ (q u v : ℤ),
+              Polynomial.eval q f = A * u + B * v + c →
+                ModularBoxes.Incident P (u, v) → ModularBoxes.Incident H (q, u + ↑s * v)
+'PolySieve.change_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.test_degree (D : Polynomial ℤ) (A B c : ℤ) : ModularBoxes.DegreeLE (PolySieve.testPoly D A B c) D.natDegree
+'PolySieve.test_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.test_height {H : ℝ} (D : Polynomial ℤ) {A B c : ℤ} (ha : |↑A| ≤ H) (hb : |↑B| ≤ H) (hc : |↑c| ≤ H)
+  (hH : 1 ≤ H) : ModularBoxes.HeightLE (PolySieve.testPoly D A B c) (PolySieve.magnitude D * H ^ D.natDegree)
+'PolySieve.test_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.test_hit {f : Polynomial ℤ} (data : PolySieve.CriticalData f) {U W R ξ : ℝ} {A B c q u v : ℤ}
+  (hab : A.gcd B = 1) (he : Polynomial.eval q f = A * u + B * v + c)
+  (hj : Polynomial.eval (Polynomial.eval q f) data.D ≠ 0) (hi : ModularBoxes.InRange U W (u, v))
+  (h : data.loss * (U * W * R ^ ξ) < |↑(Polynomial.eval q (Polynomial.derivative f))|) :
+  ModularBoxes.LargeDen (PolySieve.testPoly data.D A B c) ∅ R ξ U W (u, v)
+'PolySieve.test_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.count_on_equation {α : Type} {f : Polynomial ℤ} (W : ModularBoxes.CurveIntegralParametrisation)
+  (hf : 2 ≤ f.natDegree) (r : ℕ) {B η : ℝ} (hB : 1 ≤ B) (hη : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (X₀ R : ℝ),
+        2 ≤ X₀ →
+          ↑r + 2 ≤ X₀ →
+            1 ≤ R →
+              ∀ (A B' c : ℤ),
+                A.gcd B' = 1 →
+                  ∀ (P : ModularBoxes.Bi ℚ),
+                    P ≠ 0 →
+                      ModularBoxes.DegreeLE P r →
+                        ∀ (s : Finset α) (q u v : α → ℤ),
+                          Set.InjOn q ↑s →
+                            (∀ i ∈ s,
+                                Polynomial.eval (q i) f = A * u i + B' * v i + c ∧
+                                  ModularBoxes.Incident P (u i, v i) ∧
+                                    ↑(q i).natAbs ≤ X₀ ∧
+                                      ModularBoxes.InRange (X₀ ^ B) (X₀ ^ B) (u i, v i) ∧
+                                        ModularBoxes.InRange (R ^ f.natDegree) (R ^ f.natDegree) (u i, v i)) →
+                              ↑s.card ≤ K * X₀ ^ η * R
+'PolySieve.count_on_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.eventual_box (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation)
+  (α : Type) {f : Polynomial ℤ} (hf : 2 ≤ f.natDegree) (c : PolySieve.CriticalData f) {B ξ η : ℝ} (hB : 1 ≤ B)
+  (hξ : 0 < ξ) (hη : 0 < η) : ∃ K, 0 < K ∧ ∀ᶠ (P : ℝ) in Filter.atTop, PolySieve.BoxBound α c B ξ η K P
+'PolySieve.eventual_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.Plane.shortest (θ D : ℝ) (hD : 1 ≤ D) : ∃ p, RadicalSieve.Plane.Short θ D p
+'RadicalSieve.Plane.shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.Plane.reduced_area (θ D : ℝ) {p q : RadicalSieve.Plane.V} (hD : 1 ≤ D)
+  (hp : RadicalSieve.Plane.Short θ D p) (hd : RadicalSieve.Plane.det p q = 1)
+  (hred : |RadicalSieve.Plane.dot θ D p q| ≤ RadicalSieve.Plane.len θ D p ^ 2 / 2) :
+  RadicalSieve.Plane.len θ D p ≤ RadicalSieve.Plane.len θ D q ∧
+    D ≤ RadicalSieve.Plane.len θ D p * RadicalSieve.Plane.len θ D q ∧
+      3 * (RadicalSieve.Plane.len θ D p * RadicalSieve.Plane.len θ D q) ^ 2 ≤ 4 * D ^ 2 ∧
+        3 * RadicalSieve.Plane.len θ D p * RadicalSieve.Plane.len θ D q ≤ 4 * D
+'RadicalSieve.Plane.reduced_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.reduced_length {θ N R : ℝ} {a b : ℤ} (hn : 1 ≤ N) (hb : 0 < b) (hr : ↑b ≤ R) (ha : |↑a / ↑b - θ| ≤ 1 / N) :
+  RadicalSieve.Plane.len θ N (b, a) ≤ 2 * R
+'PolySieve.reduced_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.lattice_box {α : Type} {θ N R : ℝ} {s : Finset α} {z : α → RadicalSieve.Plane.V} (hn : 1 ≤ N) (hr : 0 < R)
+  (hz : ∀ i ∈ s, 0 < (z i).1 ∧ (z i).1.gcd (z i).2 = 1 ∧ RadicalSieve.Plane.len θ N (z i) ≤ R) :
+  (∃ b, ∀ i ∈ s, (z i).1 = b) ∨
+    ∃ A B I J x y,
+      A.gcd B = 1 ∧
+        1 ≤ I ∧
+          1 ≤ J ∧
+            I * J * N ≤ 2 * R ^ 2 ∧
+              |↑A| ≤ 2 * R ∧ |↑B| ≤ 2 * R ∧ ∀ i ∈ s, (z i).1 = A * x i + B * y i ∧ |↑(x i)| ≤ I ∧ |↑(y i)| ≤ J
+'PolySieve.lattice_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.width_area {I J L : ℝ} (hi : 1 ≤ I) (hj : 1 ≤ J) (hl : 1 ≤ L) :
+  PolySieve.width I L * PolySieve.width J L ≤ 1 + 3 * (I * J) / L
+'PolySieve.width_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.tile_count {I J L : ℝ} {α : Type} {s : Finset α} (x y : α → ℤ) (hi : 1 ≤ I) (hj : 1 ≤ J) (hl : 1 ≤ L)
+  (hs : ∀ i ∈ s, |↑(x i)| ≤ I ∧ |↑(y i)| ≤ J) {C₀ : ℝ} (hc : 0 ≤ C₀)
+  (hb :
+    ∀ (a b : ℤ),
+      |↑a| ≤ 3 * I →
+        |↑b| ≤ 3 * J →
+          ∀ t ⊆ s,
+            (∀ i ∈ t, ModularBoxes.InRange (PolySieve.width I L) (PolySieve.width J L) (x i - a, y i - b)) →
+              ↑t.card ≤ C₀) :
+  ↑s.card ≤ 25 * L ^ 2 * C₀
+'PolySieve.tile_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.eventual_regular {f : Polynomial ℤ} (hf : 2 ≤ f.natDegree) (c : PolySieve.CriticalData f) :
+  ∃ D, 1 ≤ D ∧ ∀ᶠ (P : ℝ) in Filter.atTop, PolySieve.Regular c D P
+'PolySieve.eventual_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.scale_area {k : ℕ} {D P N I J R : ℝ} (hk : 2 ≤ k) (hp : 1 ≤ P) (hn : P ^ (k + 1) ≤ N)
+  (hr : P ^ (2 * k) ≤ R ^ k * N) (ha : I * J * N ≤ 2 * (2 * (D * P ^ k)) ^ 2) (hi : 1 ≤ I) (hj : 1 ≤ J) :
+  I * J ≤ 8 * D ^ 2 * P ^ (k - 1) ∧ I * J ≤ 8 * D ^ 2 * R ^ k
+'PolySieve.scale_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.scale_gap {C₀ P I J S : ℝ} (hi : 1 ≤ I) (hj : 1 ≤ J) (hs : 1 ≤ S) (hl : S ^ 2 ≤ P) (ha : I * J ≤ C₀ * P)
+  {d d' : ℝ} (hd : 0 < d) (hd' : 0 < d') (h : d * d' * (1 + 3 * C₀) < S) :
+  d * (d' * (PolySieve.width I (S ^ 2) * PolySieve.width J (S ^ 2) * S)) < P
+'PolySieve.scale_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.repeated_value {α : Type} {f : Polynomial ℤ} {s : Finset α} {q : α → ℤ} (hf : 0 < f.natDegree)
+  (hi : Set.InjOn q ↑s) {b : ℤ} (he : ∀ i ∈ s, Polynomial.eval (q i) f = b) : s.card ≤ f.natDegree
+'PolySieve.repeated_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.block_count {α : Type} {f : Polynomial ℤ} {P D C₀ R ξ K : ℝ} {s : Finset α} {q : α → ℤ}
+  {c : PolySieve.CriticalData f} (hf : 2 ≤ f.natDegree) (hp : 1 ≤ P) (hξ : 0 < ξ) (hu : 2 * ξ ≤ 1) (hd : 1 ≤ D)
+  (hc : 1 ≤ C₀) (hk : 0 < K) (hr : 1 ≤ R) (hh : 6 * C₀ ^ 2 ≤ P) (hm : PolySieve.magnitude c.D ≤ P)
+  (hs : D * c.loss * (1 + 3 * C₀) < P ^ ξ) (hg : PolySieve.Regular c D P)
+  (hb : PolySieve.BoxBound α c (PolySieve.heightExp f c.D) ξ ξ K P) {I J : ℝ} (hi : 1 ≤ I) (hj : 1 ≤ J)
+  (ha : I * J ≤ C₀ * P ^ (f.natDegree - 1)) (ha' : I * J ≤ C₀ * R ^ f.natDegree) {A B : ℤ} (hab : A.gcd B = 1)
+  (hA : |↑A| ≤ C₀ * P ^ f.natDegree) (hB : |↑B| ≤ C₀ * P ^ f.natDegree) (x y : α → ℤ) (hqi : Set.InjOn q ↑s)
+  (hz :
+    ∀ i ∈ s, P / 2 < ↑(q i) ∧ ↑(q i) ≤ P ∧ Polynomial.eval (q i) f = A * x i + B * y i ∧ |↑(x i)| ≤ I ∧ |↑(y i)| ≤ J) :
+  ↑s.card ≤ 25 * ((P ^ ξ) ^ 2) ^ 2 * (K * P ^ ξ * (2 * C₀ * R))
+'PolySieve.block_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.dyadic_bound (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation)
+  (α : Type) {f : Polynomial ℤ} (hf : 2 ≤ f.natDegree) {δ : ℝ} (hδ : 0 < δ) (hu : δ ≤ 1) :
+  ∃ K, 0 < K ∧ ∀ᶠ (P : ℝ) in Filter.atTop, PolySieve.Dyadic α f δ K P
+'PolySieve.dyadic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.numerator_unique {f : Polynomial ℤ} {P D N θ : ℝ} {t : Finset (PolySieve.Node ℕ)}
+  {c : PolySieve.CriticalData f} (hp : 0 < P) (hn : P ^ (f.natDegree + 1) ≤ N) (hd : D < P)
+  (hg : PolySieve.Regular c D P) (ht : t ⊆ PolySieve.nodes (PolySieve.inputs f P) (PolySieve.modulus f))
+  (ha : ∀ i ∈ t, RadicalSieve.OnArc θ (1 / N) (PolySieve.position (PolySieve.modulus f) i))
+  (hl : ∀ i ∈ t, P / 2 < ↑i.fst) : Set.InjOn (fun i => ↑i.fst) ↑t
+'PolySieve.numerator_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.eventually_local {f : Polynomial ℤ} {δ : ℝ} (V : ModularBoxes.TwoDimVojtaReduction)
+  (W : ModularBoxes.CurveIntegralParametrisation) (hf : 2 ≤ f.natDegree) (hδ : 0 < δ) (hu : δ ≤ 1) :
+  ∃ K, 0 < K ∧ ∀ᶠ (P : ℝ) in Filter.atTop, PolySieve.LocalBound f δ K P
+'PolySieve.eventually_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.cluster_bound {f : Polynomial ℤ} (V : ModularBoxes.TwoDimVojtaReduction)
+  (W : ModularBoxes.CurveIntegralParametrisation) (hf : 2 ≤ f.natDegree) {ε : ℝ} (he : 0 < ε) :
+  ∃ A,
+    0 < A ∧
+      ∀ (Q N R θ : ℝ),
+        1 ≤ Q →
+          Q ^ (f.natDegree + 1) ≤ N →
+            1 ≤ R →
+              Q ^ (2 * f.natDegree) ≤ R ^ f.natDegree * N →
+                ∀ t ⊆ PolySieve.nodes (PolySieve.inputs f Q) (PolySieve.modulus f),
+                  (∀ i ∈ t, RadicalSieve.OnArc θ (1 / N) (PolySieve.position (PolySieve.modulus f) i)) →
+                    ↑t.card ≤ A * Q ^ ε * R
+'PolySieve.cluster_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.wave_integral (N : ℕ) (c : ℕ → ℂ) :
+  ∫ (w : ℝ) in 0..1, ‖RadicalSieve.wave N c w‖ ^ 2 = RadicalSieve.mass N c
+'RadicalSieve.wave_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.change_integral {N : ℕ} (hn : 0 < N) (c : ℕ → ℂ) :
+  ∫ (w : ℝ) in 0..1, |RadicalSieve.changeSq N c w| ≤ 4 * Real.pi * ↑N * RadicalSieve.mass N c
+'RadicalSieve.change_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.gallagher_sampling {N : ℕ} (hn : 0 < N) {ι : Type} (s : Finset ι) (X : ι → ℝ)
+  (hx : ∀ w ∈ s, X w ∈ Set.Ioc 0 1) {L : ℝ} (hl : 0 ≤ L)
+  (hcount : ∀ (a : ℝ), ∀ t ⊆ s, (∀ i ∈ t, RadicalSieve.OnArc a (1 / ↑N) (X i)) → ↑t.card ≤ L) (M : ℤ) (z : ℤ → ℂ) :
+  ∑ w ∈ s, ‖RadicalSieve.signal M N z (X w)‖ ^ 2 ≤ (1 + 4 * Real.pi) * ↑N * L * RadicalSieve.energy M N z
+'RadicalSieve.gallagher_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.signal_interval (M : ℤ) (N : ℕ) (z : ℤ → ℂ) (w : ℝ) :
+  RadicalSieve.signal M N z w =
+    ∑ n ∈ Finset.Icc (M + 1) (M + ↑N), z n * Complex.exp (2 * ↑Real.pi * Complex.I * ↑(↑n * w))
+'PolySieve.signal_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.energy_interval (M : ℤ) (N : ℕ) (z : ℤ → ℂ) :
+  RadicalSieve.energy M N z = ∑ n ∈ Finset.Icc (M + 1) (M + ↑N), ‖z n‖ ^ 2
+'PolySieve.energy_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.modulus_exact (M : ℤ) (N : ℕ) (z : ℤ → ℂ) (b : ℕ) :
+  PolySieve.modulusSum M N z b =
+    ∑ a ∈ Finset.Icc 1 b with a.Coprime b,
+      ‖∑ n ∈ Finset.Icc (M + 1) (M + ↑N), z n * RadicalSieve.phase (↑n * (↑a / ↑b))‖ ^ 2
+'PolySieve.modulus_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.polynomial_exact (f : Polynomial ℤ) (Q : ℝ) (M : ℤ) (N : ℕ) (z : ℤ → ℂ) :
+  PolySieve.polySum f Q M N z =
+    ∑ q ∈ Finset.Icc 1 ⌊Q⌋₊ with 1 ≤ Polynomial.eval (↑q) f, PolySieve.modulusSum M N z (Polynomial.eval (↑q) f).toNat
+'PolySieve.polynomial_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.sample {ι : Type} {N : ℕ} {S : Finset ι} {b : ι → ℕ} (hn : 0 < N) {L : ℝ} (hl : 0 ≤ L)
+  (hcount :
+    ∀ (a : ℝ),
+      ∀ t ⊆ PolySieve.nodes S b, (∀ i ∈ t, RadicalSieve.OnArc a (1 / ↑N) (PolySieve.position b i)) → ↑t.card ≤ L)
+  (M : ℤ) (z : ℤ → ℂ) : PolySieve.familySum S b M N z ≤ (1 + 4 * Real.pi) * ↑N * L * RadicalSieve.energy M N z
+'PolySieve.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.ratios_nonempty {ι : Type} {N : ℕ} (S : Finset ι) (b : ι → ℕ) (hn : 0 < N) : (PolySieve.ratios S b N).Nonempty
+'PolySieve.ratios_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.ratios_bdd {ι : Type} {N : ℕ} (S : Finset ι) (b : ι → ℕ) (hn : 0 < N) : BddAbove (PolySieve.ratios S b N)
+'PolySieve.ratios_bdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.family_le {ι : Type} {N : ℕ} (S : Finset ι) (b : ι → ℕ) (M : ℤ) (z : ℤ → ℂ) (hn : 0 < N) :
+  PolySieve.familySum S b M N z ≤ PolySieve.best S b N * RadicalSieve.energy M N z
+'PolySieve.family_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.delta_upper (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation)
+  {f : Polynomial ℤ} (hf : 2 ≤ f.natDegree) {ε : ℝ} (he : 0 < ε) :
+  ∃ C₀,
+    0 < C₀ ∧
+      ∀ (Q : ℝ),
+        1 ≤ Q →
+          ∀ (N : ℕ),
+            Q ^ (f.natDegree + 1) ≤ ↑N → PolySieve.delta f Q N ≤ C₀ * Q ^ ε * PolySieve.mainTerm f.natDegree Q ↑N
+'PolySieve.delta_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.theorem_one {k : ℕ} (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation)
+  {f : Polynomial ℤ} (hk : 2 ≤ k) (hf : f.natDegree = k) {ε : ℝ} (he : 0 < ε) :
+  ∃ C₀,
+    0 < C₀ ∧
+      ∀ (Q : ℝ),
+        2 ≤ Q →
+          ∀ (N : ℕ),
+            Q ^ (k + 1) ≤ ↑N →
+              PolySieve.delta f Q N ≤ C₀ * Q ^ ε * (↑N + Q ^ 2 * ↑N ^ (1 - 1 / ↑k)) ∧
+                ∀ (M : ℤ) (z : ℤ → ℂ),
+                  PolySieve.polySum f Q M N z ≤
+                    C₀ * Q ^ ε * (↑N + Q ^ 2 * ↑N ^ (1 - 1 / ↑k)) * RadicalSieve.energy M N z
+'PolySieve.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.pad_signal {N T : ℕ} (h : N ≤ T) (M : ℤ) (z : ℤ → ℂ) (w : ℝ) :
+  RadicalSieve.signal M T (PolySieve.pad M N z) w = RadicalSieve.signal M N z w
+'PolySieve.pad_signal' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.pad_energy {N T : ℕ} (h : N ≤ T) (M : ℤ) (z : ℤ → ℂ) :
+  RadicalSieve.energy M T (PolySieve.pad M N z) = RadicalSieve.energy M N z
+'PolySieve.pad_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.best_mono {N T : ℕ} {ι : Type} (S : Finset ι) (b : ι → ℕ) (hn : 0 < N) (h : N ≤ T) :
+  PolySieve.best S b N ≤ PolySieve.best S b T
+'PolySieve.best_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.critical_term {Q : ℝ} {k : ℕ} (hk : 1 ≤ k) (hq : 1 ≤ Q) :
+  Q ^ (↑k + 2 - 1 / ↑k) ≤ PolySieve.mainTerm k Q (Q ^ (k + 1)) ∧
+    PolySieve.mainTerm k Q (Q ^ (k + 1)) ≤ 2 * Q ^ (↑k + 2 - 1 / ↑k)
+'PolySieve.critical_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.proposition_three {k : ℕ} (V : ModularBoxes.TwoDimVojtaReduction)
+  (W : ModularBoxes.CurveIntegralParametrisation) {f : Polynomial ℤ} (hk : 2 ≤ k) (hf : f.natDegree = k) {ε : ℝ}
+  (he : 0 < ε) :
+  ∃ B,
+    0 < B ∧
+      ∀ (Q : ℝ), 2 ≤ Q → ∀ (n : ℕ), 0 < n → ↑n ≤ Q ^ (k + 1) → PolySieve.delta f Q n ≤ B * Q ^ (↑k + 2 - 1 / ↑k + ε)
+'PolySieve.proposition_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.single_frequency {N : ℕ} {ι : Type} {S : Finset ι} {b : ι → ℕ} (hn : 0 < N) {i : ι} (hi : i ∈ S)
+  (hb : 0 < b i) : ↑N ≤ PolySieve.best S b N
+'PolySieve.single_frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.cluster_gain {θ : ℝ} {N : ℕ} {ι : Type} {S U : Finset ι} {b : ι → ℕ} (hn : 0 < N) (hu : U ⊆ S)
+  (hw : ∀ i ∈ U, ∃ a ∈ PolySieve.reduced (b i), |↑a / ↑(b i) - θ| ≤ 1 / (8 * ↑N)) :
+  ↑N * ↑U.card / 4 ≤ PolySieve.best S b N
+'PolySieve.cluster_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.rational_hit {b N : ℕ} {d u : ℤ} (hn : 0 < N) (hb : 2 ≤ b) (hu : 0 < u) (hd : u ≤ d)
+  (he : 1 ≡ u * ↑b [ZMOD d]) (hs : 16 * ↑N ≤ ↑d * ↑b) : ∃ a ∈ PolySieve.reduced b, |↑a / ↑b - ↑u / ↑d| ≤ 1 / (8 * ↑N)
+'PolySieve.rational_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.right_closed_class {Q : ℝ} {d : ℕ} (hd : 0 < d) (hq : ↑d ≤ Q / 2) (s : ℤ) :
+  ∃ U, Q ≤ 4 * ↑d * ↑U.card ∧ ∀ q ∈ U, Q / 2 < ↑q ∧ ↑q ≤ Q ∧ ↑q ≡ s [ZMOD ↑d]
+'PolySieve.right_closed_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.left_closed_multiples {Q : ℝ} {d : ℕ} (hd : 0 < d) (hq : ↑d ≤ Q) :
+  ∃ U, Q ≤ 2 * ↑d * ↑U.card ∧ ∀ q ∈ U, Q ≤ ↑q ∧ ↑q < 2 * Q ∧ d ∣ q
+'PolySieve.left_closed_multiples' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.lower_from_steps {D Q N d y Δ : ℝ} (l : ℕ) (hd : 0 < d) (hd' : 0 ≤ D) (hy : 0 ≤ y) (hn : 0 ≤ N) (hs : N ≤ Δ)
+  (he : y * d ≤ D * Q) (h : d ≤ Q / 2 → ∃ u, 0 ≤ u ∧ Q ≤ 4 * d * u ∧ N * u ^ l / 4 ≤ Δ) :
+  N * (1 + y ^ l) ≤ (1 + 4 * (4 * D) ^ l) * Δ
+'PolySieve.lower_from_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.shifted_degree {a b : ℤ} (k : ℕ) (ha : 0 < a) (hb : 0 < b) (r c : ℤ) :
+  (PolySieve.shifted k a b r c).natDegree = k
+'PolySieve.shifted_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.avoiding_step {b c : ℤ} {t : ℝ} (ht : 1 ≤ t) (hb : 0 < b) (hc : c ≠ 0) :
+  ∃ d, 1 < d ∧ IsCoprime b ↑d ∧ IsCoprime c ↑d ∧ t ≤ ↑d ∧ ↑d ≤ (1 + 2 * ↑(b * c).natAbs) * t
+'PolySieve.avoiding_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.shifted_cluster {k d N : ℕ} {a b r c : ℤ} {Q D : ℝ} (hk : 1 ≤ k) (hq : 2 ≤ Q) (hn : 0 < N) (hD : 0 < D)
+  (hg : PolySieve.GoodValues (PolySieve.shifted k a b r c) k D Q) (hd : 1 < d) (hb : IsCoprime b ↑d)
+  (hc : IsCoprime c ↑d) (hs : 16 * D * ↑N ≤ ↑d ^ k * Q ^ k) (hl : ↑d ≤ Q / 2) :
+  ∃ u, 0 ≤ u ∧ Q ≤ 4 * ↑d * u ∧ ↑N * u ^ 1 / 4 ≤ PolySieve.delta (PolySieve.shifted k a b r c) Q N
+'PolySieve.shifted_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.shifted_eventual_input {k : ℕ} {a b : ℤ} (hk : 1 ≤ k) (ha : 0 < a) (hb : 0 < b) (r c : ℤ) :
+  ∀ᶠ (Q : ℝ) in Filter.atTop, (PolySieve.inputs (PolySieve.shifted k a b r c) Q).Nonempty
+'PolySieve.shifted_eventual_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.shifted_lower {k : ℕ} {a b c : ℤ} (hk : 1 ≤ k) (ha : 0 < a) (hb : 0 < b) (r : ℤ) (hc : c ≠ 0) :
+  ∃ A,
+    0 < A ∧
+      ∀ (Q : ℝ),
+        2 ≤ Q →
+          (PolySieve.inputs (PolySieve.shifted k a b r c) Q).Nonempty →
+            ∀ (N : ℕ),
+              Q ^ (k + 1) ≤ ↑N → A * PolySieve.mainTerm k Q ↑N ≤ PolySieve.delta (PolySieve.shifted k a b r c) Q N
+'PolySieve.shifted_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.corollary_two {k : ℕ} {a b c : ℤ} (V : ModularBoxes.TwoDimVojtaReduction)
+  (W : ModularBoxes.CurveIntegralParametrisation) (hk : 2 ≤ k) (ha : 0 < a) (hb : 0 < b) (r : ℤ) (hc : c ≠ 0) {ε : ℝ}
+  (he : 0 < ε) :
+  ∃ A B,
+    0 < A ∧
+      0 < B ∧
+        ∀ (Q : ℝ),
+          2 ≤ Q →
+            (PolySieve.inputs (PolySieve.shifted k a b r c) Q).Nonempty →
+              ∀ (N : ℕ),
+                Q ^ (k + 1) ≤ ↑N →
+                  A * PolySieve.mainTerm k Q ↑N ≤ PolySieve.delta (PolySieve.shifted k a b r c) Q N ∧
+                    PolySieve.delta (PolySieve.shifted k a b r c) Q N ≤ B * Q ^ ε * PolySieve.mainTerm k Q ↑N
+'PolySieve.corollary_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.empty_delta {f : Polynomial ℤ} {Q : ℝ} (h : PolySieve.inputs f Q = ∅) {N : ℕ} (hn : 0 < N) :
+  PolySieve.delta f Q N = 0
+'PolySieve.empty_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.small_shift_example (N : ℕ) (hn : 0 < N) : PolySieve.delta (PolySieve.shifted 3 1 1 (-10) 1) 2 N = 0
+'PolySieve.small_shift_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.cubic_lower :
+  ∃ A, 0 < A ∧ ∀ (q : ℕ), 2 ≤ q → A * ↑q ^ (14 / 3) ≤ PolySieve.delta (Polynomial.X ^ 3 + 1) (↑q) (q ^ 4)
+'PolySieve.cubic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.cubic_upper (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation) {ε : ℝ}
+  (he : 0 < ε) :
+  ∃ B, 0 < B ∧ ∀ (q : ℕ), 2 ≤ q → PolySieve.delta (Polynomial.X ^ 3 + 1) (↑q) (q ^ 4) ≤ B * ↑q ^ (14 / 3 + ε)
+'PolySieve.cubic_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.cubic_limit (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation) :
+  Filter.Tendsto (fun q => Real.log (PolySieve.delta (Polynomial.X ^ 3 + 1) (↑q) (q ^ 4)) / Real.log ↑q) Filter.atTop
+    (nhds (14 / 3))
+'PolySieve.cubic_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.companion_eval (h l : ℕ) (x : PolySieve.Tuple l) :
+  (MvPolynomial.eval fun i => ↑(x i)) (PolySieve.companion h l) = ↑(PolySieve.productModulus h x)
+'PolySieve.companion_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.companion_degree (h l : ℕ) : (PolySieve.companion h l).totalDegree = h * l
+'PolySieve.companion_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.companion_growth (h : ℕ) {l : ℕ} {Q : ℝ} (hq : 2 ≤ Q) {x : PolySieve.Tuple l} (hx : x ∈ PolySieve.box l Q) :
+  Q ^ (h * l) ≤ ↑(PolySieve.productModulus h x) ∧ ↑(PolySieve.productModulus h x) ≤ (2 ^ (h * l) + 1) * Q ^ (h * l)
+'PolySieve.companion_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.box_iff {l : ℕ} {Q : ℝ} {x : PolySieve.Tuple l} :
+  x ∈ PolySieve.box l Q ↔ ∀ (i : Fin l), Q ≤ ↑(x i) ∧ ↑(x i) < 2 * Q
+'PolySieve.box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.box_definition (h l : ℕ) (Q : ℝ) (N : ℕ) :
+  PolySieve.boxDelta h l Q N =
+    sSup
+      {v |
+        ∃ M z,
+          0 < M ∧
+            0 < RadicalSieve.energy M N z ∧
+              v =
+                (∑ x ∈ PolySieve.box l Q, PolySieve.modulusSum M N z ((∏ i, x i) ^ h + 1)) / RadicalSieve.energy M N z}
+'PolySieve.box_definition' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.rStar_exact {Q : ℝ} (h l : ℕ) (hq : 2 ≤ Q) :
+  IsGreatest (Set.range fun z => (PolySieve.fibre h l Q z).card) (PolySieve.rStar h l Q)
+'PolySieve.rStar_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.divisor_subpower {ε : ℝ} (hε : 0 < ε) : ∃ C₀, 0 < C₀ ∧ ∀ (n : ℕ), 0 < n → ↑n.divisors.card ≤ C₀ * ↑n ^ ε
+'PolySieve.divisor_subpower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.multiplicity {ε : ℝ} {l : ℕ} (hl : 1 ≤ l) (he : 0 < ε) :
+  ∃ K, 0 < K ∧ ∀ (h : ℕ), 1 ≤ h → ∀ (Q : ℝ), 2 ≤ Q → ↑(PolySieve.rStar h l Q) ≤ K * Q ^ ε
+'PolySieve.multiplicity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.box_comparison {Q : ℝ} (h l : ℕ) (hq : 2 ≤ Q) {N T : ℕ} (hn : 0 < N) (ht : N ≤ T) :
+  PolySieve.boxDelta h l Q N ≤ ↑(PolySieve.rStar h l Q) * PolySieve.delta (PolySieve.plusOne h) ((2 * Q) ^ l) T
+'PolySieve.box_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.box_upper {h l : ℕ} {ε : ℝ} (V : ModularBoxes.TwoDimVojtaReduction)
+  (W : ModularBoxes.CurveIntegralParametrisation) (hh : 2 ≤ h) (hl : 1 ≤ l) (he : 0 < ε) :
+  ∃ B,
+    0 < B ∧
+      ∀ (Q : ℝ),
+        2 ≤ Q →
+          ∀ (N : ℕ), Q ^ (h * l + l) ≤ ↑N → PolySieve.boxDelta h l Q N ≤ B * Q ^ ε * PolySieve.mainTerm h (Q ^ l) ↑N
+'PolySieve.box_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.product_fraction {h l d N : ℕ} {Q : ℝ} {x : PolySieve.Tuple l} (hq : 2 ≤ Q) (hn : 0 < N) (hd : 0 < d)
+  (hx : x ∈ PolySieve.box l Q) (ha : ∀ (i : Fin l), d ∣ x i) (hs : 16 * 1 * ↑N ≤ ↑d ^ (h * l) * Q ^ (h * l)) :
+  ∃ a ∈ PolySieve.reduced (PolySieve.productModulus h x),
+    |↑a / ↑(PolySieve.productModulus h x) - ↑1 / ↑(↑d ^ (h * l))| ≤ 1 / (8 * ↑N)
+'PolySieve.product_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.box_cluster {h l d N : ℕ} {Q : ℝ} (hq : 2 ≤ Q) (hn : 0 < N) (hd : 0 < d)
+  (hs : 16 * 1 * ↑N ≤ ↑d ^ (h * l) * Q ^ (h * l)) (hl : ↑d ≤ Q / 2) :
+  ∃ u, 0 ≤ u ∧ Q ≤ 4 * ↑d * u ∧ ↑N * u ^ l / 4 ≤ PolySieve.boxDelta h l Q N
+'PolySieve.box_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.box_lower {l : ℕ} (hl : 1 ≤ l) :
+  ∃ A,
+    0 < A ∧
+      ∀ (h : ℕ),
+        1 ≤ h →
+          ∀ (Q : ℝ),
+            2 ≤ Q → ∀ (N : ℕ), Q ^ (h * l + l) ≤ ↑N → A * PolySieve.mainTerm h (Q ^ l) ↑N ≤ PolySieve.boxDelta h l Q N
+'PolySieve.box_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.theorem_four (V : ModularBoxes.TwoDimVojtaReduction) (W : ModularBoxes.CurveIntegralParametrisation) {h l : ℕ}
+  (hh : 2 ≤ h) (hl : 1 ≤ l) {ε : ℝ} (he : 0 < ε) :
+  ∃ A B K,
+    0 < A ∧
+      0 < B ∧
+        0 < K ∧
+          ∀ (Q : ℝ),
+            2 ≤ Q →
+              ↑(PolySieve.rStar h l Q) ≤ K * Q ^ ε ∧
+                ∀ (N : ℕ),
+                  Q ^ (h * l + l) ≤ ↑N →
+                    A * (↑N + Q ^ (2 * l) * ↑N ^ (1 - 1 / ↑h)) ≤ PolySieve.boxDelta h l Q N ∧
+                      PolySieve.boxDelta h l Q N ≤ B * Q ^ ε * (↑N + Q ^ (2 * l) * ↑N ^ (1 - 1 / ↑h))
+'PolySieve.theorem_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.critical_excess {h l : ℕ} {ε : ℝ} (hh : 1 ≤ h) (hl : 1 ≤ l) (he : 0 < ε) :
+  ∃ A,
+    0 < A ∧
+      ∀ (Q : ℝ),
+        2 ≤ Q →
+          A * Q ^ (PolySieve.gainExp h l - ε) ≤
+            PolySieve.boxDelta h l Q (PolySieve.criticalN h l Q) / PolySieve.benchmark h l Q
+'PolySieve.critical_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.hm_failure_power {h l : ℕ} {δ : ℝ} (hh : 2 ≤ h) (hl : 1 ≤ l) (hd : 0 < δ)
+  (hg : ↑(h * l + l + 1) * δ < PolySieve.gainExp h l) (K : ℝ) (hK : 0 < K) :
+  ∀ᶠ (Q : ℝ) in Filter.atTop,
+    K * (Q * ↑(PolySieve.criticalN h l Q)) ^ δ * PolySieve.benchmark h l Q <
+      PolySieve.boxDelta h l Q (PolySieve.criticalN h l Q)
+'PolySieve.hm_failure_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+PolySieve.hm_obstruction {h l : ℕ} (hh : 2 ≤ h) (hl : 1 ≤ l) :
+  ∃ δ,
+    0 < δ ∧
+      ∀ (K : ℝ),
+        0 < K →
+          ∀ᶠ (Q : ℝ) in Filter.atTop,
+            K * (Q * ↑(PolySieve.criticalN h l Q)) ^ δ * PolySieve.benchmark h l Q <
+              PolySieve.boxDelta h l Q (PolySieve.criticalN h l Q)
+'PolySieve.hm_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Check.lean (100 exact dependency lists)
+PASS all inputs stable

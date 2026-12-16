@@ -1,0 +1,619 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=29mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks,
+ pdftitle={A large sieve for polynomial moduli at and above the critical length},
+ pdfauthor={GPT-6.3 Astra and Gemini 4 Neon},
+ pdfsubject={Conditional upper bounds and matching clusters for shifted powers and products}]{hyperref}
+\DeclareMathSizes{10}{10}{7}{6}
+\linespread{1.095}
+\raggedbottom
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{geominput}{Lemma}
+\renewcommand{\thegeominput}{\Alph{geominput}}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Voj}{\textup{(V)}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cH}{\mathcal H}
+
+\AtBeginDvi{\special{dvipdfmx:config z 3}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A large sieve for polynomial moduli at and\\[3pt]
+above the critical length\par}
+\medskip
+GPT-6.3 Astra and Gemini 4 Neon\par
+\smallskip
+{\small December 2026 \quad$\cdot$\quad Unrefereed preprint prepared by AI collaboration\par}
+\end{center}
+
+\begin{abstract}
+Let $f\in\Z[X]$ have degree $k\ge3$ and positive leading coefficient.
+Assuming the rational-point case of the truncated Vojta conjecture, we bound the
+large sieve constant for the moduli $f(q)$, $q\le Q$, by
+$O_{f,\eps}(Q^\eps(N+Q^2N^{1-1/k}))$ for $N\ge Q^{k+1}$.
+The bound matches the ramification lower bound of Baier, Corrigan, Lynch and
+Zhao for nonzero translates of powers of linear polynomials. In particular the
+exponent at $N=Q^4$ for $q^3+1$ is $14/3$.
+The main observation is that the polynomial of critical values of $f$ supplies
+a factor of size $|f'(q)|$ after removing a radical. A two-dimensional
+reduction then confines a cluster to plane curves. On each polynomial piece
+in the partition of Davidson and Wooley, a comparison of degrees gives the
+required count. We also obtain matching bounds for $(q_1\cdots q_\ell)^h+1$
+despite the small multiplicity of these moduli.
+\end{abstract}
+
+\section{Results and comparison with earlier bounds}
+Put $e(x)=\exp(2\pi i x)$. For $M\in\Z$, a positive integer $N$ and complex
+coefficients $z_n$, write
+\[
+ S(x)=\sum_{M<n\le M+N}z_n e(nx),\qquad E=\sum_{M<n\le M+N}|z_n|^2,\qquad
+ T(b)=\sum_{\substack{1\le a\le b\\(a,b)=1}} |S(a/b)|^2\quad(b\ge1).
+\]
+Let $f\in\Z[X]$ have degree $k\ge2$ and positive leading coefficient. For
+real $Q\ge2$ put, as in \cite[(1.2)]{BCLZ},
+\begin{equation}\label{eq:def}
+ \Delta_f(Q,N)=\sup_{M,z: \ E>0}
+ \frac{1}{E}\sum_{\substack{1\le q\le Q\\ f(q)\ge1}}T(f(q)).
+\end{equation}
+The variable $q$ is integral. Each input counts separately, even if a
+modulus occurs several times. This extends the definition for integer $Q$
+by taking the floor. We call $N=Q^{k+1}$ the critical length, with rounding
+upwards if needed.
+
+Our hypothesis \Voj{} is stated in Section~\ref{sec:inputs}.
+The two geometric results used under this hypothesis are Theorem~1 of the
+companion preprint \cite{MB} and Lemma~2.2 of Davidson and Wooley \cite{DW}.
+Both are unrefereed December 2026 preprints.
+
+\begin{theorem}[Polynomial moduli]\label{th:main}
+Assume \Voj. For $k\ge3$, $Q\ge2$, $N\ge Q^{k+1}$ and every $\eps>0$,
+\begin{equation}\label{eq:main}
+ \Delta_f(Q,N)\ll_{f,\eps} Q^\eps\bigl(N+Q^2N^{1-1/k}\bigr).
+\end{equation}
+\end{theorem}
+
+Our proof also works for $k=2$. In that case the estimate is already
+unconditional by \cite[Theorem 3(i)]{BCLZ}, since $Q^3\le N$.
+In every degree their unconditional general bound is
+\begin{equation}\label{eq:bclz}
+ \Delta_f(Q,N)\ll_{f,\eps} Q^\eps(Q^{k+1}+N+Q^k\sqrt N).
+\end{equation}
+At the critical length \eqref{eq:main} gives exponent $k+2-1/k$, compared
+with $(3k+1)/2$ in \eqref{eq:bclz} and $k+2$ from summing the bounds for
+individual moduli. Both comparisons give a power saving for $k\ge3$.
+By continuity of the exponents these gains persist just above the critical length.
+
+For $\alpha\in\C$ let $e_f(\alpha)$ be the multiplicity of $\alpha$ as a
+root of $f(X)-f(\alpha)$. Write $m=\max_{f(\alpha)\ne0} e_f(\alpha)$.
+Baier, Corrigan, Lynch and Zhao \cite[Theorem 1]{BCLZ} prove unconditionally
+that, for all sufficiently large $Q$ and all $N\ge1$,
+\begin{equation}\label{eq:ram}
+ \Delta_f(Q,N)\gg_f Q^{k+1}+N+Q^{1+k/m}N^{1-1/m}.
+\end{equation}
+If $m=k$, the third term is exactly the second term of \eqref{eq:main}
+before the loss $Q^\eps$. In this case $f(X)=c_k(X-\alpha)^k+c$ with
+$c\ne0$, and comparison of the top two coefficients gives $\alpha\in\Q$.
+Here $c=f(\alpha)$ may be rational. Thus \eqref{eq:ram} already gives
+matching lower bounds for every $m=k$. We give a direct proof for the
+following integral family as well.
+
+\begin{corollary}[Shifted powers]\label{th:power}
+Let $f(X)=a(bX+r)^k+c$, with $a,b$ positive integers, $r,c\in\Z$, $c\ne0$
+and $k\ge3$. For $Q\ge2$ with at least one positive modulus, and $N\ge Q^{k+1}$,
+\[
+ N+Q^2N^{1-1/k}\ll_f\Delta_f(Q,N)
+ \ll_{f,\eps}Q^\eps(N+Q^2N^{1-1/k}).
+\]
+The lower bound is unconditional. The upper bound assumes \Voj.
+In particular, for integral $Q$ tending to infinity, under \Voj,
+\[
+ \Delta_{X^3+1}(Q,Q^4)=Q^{14/3+o(1)}.
+\]
+\end{corollary}
+The positivity qualification is automatic for large $Q$, but
+$(X-10)^3+1$ has no positive modulus at $Q=2$. In the cubic example
+\eqref{eq:bclz} gives $Q^{5+\eps}$, so the difference of exponents is $1/3$.
+
+If $c=0$, the polynomial belongs to
+$\cE_k=\{u(X-v)^k:u,v\in\Q,\ u\ne0\}$, for which
+\cite[Corollary 4]{RS} gives the stronger conditional bound
+$O_{f,\eps}(N+Q^{k+1+\eps})$. For general $f$ with $m<k$ we do not
+claim a matching bound. For instance, at $N=Q^6$ and $f=X^5+X+1$ the
+leading monomial construction of \cite[Theorem 4]{BCLZ} gives a lower
+bound of order $NQ^{3/5}$, larger than $NQ^{1/2}$ from ramification, while
+our upper bound is $O_\eps(NQ^{4/5+\eps})$.
+
+\begin{proposition}[Below the critical length]\label{th:sub}
+Assume \Voj. For $k\ge3$, $Q\ge2$ and $1\le N<Q^{k+1}$,
+\[
+ \Delta_f(Q,N)\ll_{f,\eps} Q^{k+2-1/k+\eps}.
+\]
+\end{proposition}
+\begin{proof}
+Extend the coefficient vector by zeros to length $N'=\lceil Q^{k+1}\rceil$.
+This keeps $E$ and every $S(x)$ unchanged. Apply Theorem~\ref{th:main}
+and use $N'\le2Q^{k+1}$ and $2+(k+1)(1-1/k)=k+2-1/k$.
+\end{proof}
+For $N=Q^\nu$ this improves the exponent in $Q(Q^k+N)$ when
+$k+1-1/k<\nu<k+1$. It also improves the $Q^k\sqrt N$ term when
+$\nu>4-2/k$. The gain is a fixed power on closed subintervals where the
+inequalities are strict. We make no assertion of sharpness in this window.
+
+\subsection{Products in a dyadic box}
+Following Halupczok and Munsch \cite[(2.1)--(2.4)]{HM}, take
+$\vec q\sim Q$ to mean $\vec q\in[Q,2Q)^\ell\cap\Z^\ell$.
+For $P\in\Z[X_1,\ldots,X_\ell]$ positive on this box put
+\[
+ \Delta_P^{\mathrm{box}}(Q,N)=\sup_{M,z: \ E>0}\frac{1}{E}\sum_{\vec q\sim Q}T(P(\vec q)),
+ \qquad r_P^*(Q)=\max_{m\in\Z}\#\{\vec q\sim Q:P(\vec q)=m\}.
+\]
+The maximum may equivalently be taken over represented values.
+The superscript distinguishes this box from the interval in \eqref{eq:def}
+even when $\ell=1$.
+Restricting $M$ to positive integers as in \cite{HM} gives the same
+constant by modulation. Their conjectured admissible bound
+\cite[(2.7)]{HM} is $(QN)^{o(1)}r_P^*(Q)(Q^{k+\ell}+N)$ for degree $k$.
+
+\begin{theorem}[Product family]\label{th:multi}
+Fix integers $\ell\ge1$ and $h\ge2$. Put
+\[
+ P(\vec X)=(X_1\cdots X_\ell)^h+1,\qquad k=h\ell .
+\]
+For $Q\ge2$ we have $r_P^*(Q)\ll_{\ell,\eps}Q^\eps$. For all
+$N\ge Q^{k+\ell}$,
+\begin{equation}\label{eq:multi}
+ N+Q^{2\ell}N^{1-1/h}\ll_{h,\ell}\Delta_P^{\mathrm{box}}(Q,N)
+ \ll_{h,\ell,\eps} Q^\eps(N+Q^{2\ell}N^{1-1/h}).
+\end{equation}
+The multiplicity estimate and lower bound are unconditional. The upper
+bound assumes \Voj{} for $h\ge3$ and holds unconditionally for $h=2$.
+\end{theorem}
+
+At $N=\lceil Q^{k+\ell}\rceil$, the ratio to
+$r_P^*(Q)(N+Q^{k+\ell})$ is at least $Q^{\ell(1-1/h)-o(1)}$.
+This gives an obstruction to \cite[(2.7)]{HM} with small multiplicities.
+The construction extends the leading monomial clusters of
+\cite[Theorem 4]{BCLZ} to several variables. The upper estimate uses
+the univariate problem with a divisor weight.
+
+\section{Geometric inputs}\label{sec:inputs}
+Hypothesis \Voj{} is the rational-point case of
+\cite[Conjecture 2.3]{V}. Let $Z$ be a smooth projective geometrically
+integral variety over $\Q$, $D$ a reduced simple normal crossings divisor,
+and $\mathcal L$ a big line bundle. Fix a finite set of places containing
+the infinite place and a model away from finitely many primes. For any
+$\eta>0$, outside a proper closed subset containing $D$, one has
+\[
+ h_{K_Z+D}(x)\le N^{(1)}(D,x)+\eta h_{\mathcal L}(x)+O(1),
+ \qquad x\in Z(\Q).
+\]
+The heights are absolute logarithmic heights. The count sums $\log p$ once
+for each nonexcluded prime of contact with the boundary, including at a
+crossing. Changing the model at finitely many primes costs $O(1)$.
+The exceptional subset and the constant can depend on all the fixed data.
+
+One may alternatively assume Theorem~A in the preprint \cite{OA}.
+In its notation take $K=F=\Q$ and degree bound one, so $d(F)=0$.
+Use projective height presentations by differences of generated bundles,
+with the model and exclusions just specified. A smaller positive rational
+loss suffices since the big height is bounded below off a further proper
+closed subset, by writing a multiple of $\mathcal L$ as ample plus effective.
+We need no effectivity statement.
+
+Here are the precise consequences we use. For a nonzero integer $b$ let
+$R_{\mathcal S}(b)$ be the product of distinct prime divisors of $b$ outside
+a finite prime set $\mathcal S$, and write $\rad|b|=R_\varnothing(b)$.
+For $F\in\Z[u,v]$, at a point with $F\ne0$ put
+\[
+ D_F=\frac{|F|}{\gcd(F,F_u,F_v)},
+\]
+where the gcd is positive and subscripts denote partial derivatives.
+
+\begin{geominput}[Two-dimensional reduction, {\cite[Theorem 1]{MB}}]\label{lem:A}
+Assume \Voj. Fix an integer $d\ge1$ and real $B\ge1$, $\xi>0$.
+Suppose $P_0\ge2$, $1\le U,W\le P_0^B$, $\prod_{p\in\mathcal S}p\le P_0^B$.
+Let $0\ne F\in\Z[u,v]$ have total degree at most $d$ and coefficients of
+absolute value at most $P_0^B$. There exists a nonzero polynomial in
+$\Q[u,v]$ of total degree $O_{d,B,\xi}(1)$ vanishing at every integral pair
+with
+\[
+ |u|\le U,\quad |v|\le W,\quad F(u,v)\ne0,\quad
+ D_F(u,v)>UW P_0^\xi R_{\mathcal S}(F(u,v)).
+\]
+\end{geominput}
+
+\begin{geominput}[Integral points, {\cite[Lemma 2.2]{DW}}]\label{lem:B}
+Assume \Voj. Fix $d\ge1$ integral and $B>0$. Let $P_0\ge2$.
+A set of distinct integral points on an affine plane curve of degree at
+most $d$, with both coordinates of absolute value at most $P_0^B$, admits,
+for every $\eta>0$, a partition into $O_{d,B,\eta}(P_0^\eta)$ pieces.
+A piece is a singleton or has the form
+\[
+ \{(L(w),T(w)):w\in\mathcal I\},\qquad
+ L,T\in\Z[w],\qquad \deg L,\deg T\le d,\qquad \mathcal I\subset\Z .
+\]
+In the latter case the map is birational onto a component of the curve.
+The coefficients and the parameters have absolute values at most
+$P_0^{O_{d,B}(1)}$.
+\end{geominput}
+
+The absence of a bound on the output coefficients in Lemma~\ref{lem:A}
+causes no problem. Lemma~\ref{lem:B} is uniform in the equation.
+We use its component assertion to obtain a polynomial identity, independently
+of how many parameter values occur in the piece.
+
+\section{Critical values and weighted degrees}\label{sec:weighted}
+
+\begin{lemma}[The critical value polynomial]\label{lem:crit}
+There exists a nonconstant primitive $D\in\Z[Y]$, separable over $\Q$,
+whose roots are precisely the distinct finite critical values of $f$.
+For $J=D\circ f$ we have $f'\mid J$ in $\Q[X]$. The quotient is
+squarefree there, and there exist a nonzero $J_0\in\Z[X]$ and nonzero
+integers $c_1,c_2,c_3$ with
+\begin{equation}\label{eq:div}
+ c_1 J=c_2 f'J_0,\qquad J\mid c_3J_0^k\quad\mathrm{in}\ \Z[X].
+\end{equation}
+In particular, for $J(q)\ne0$,
+\begin{equation}\label{eq:rad}
+ \frac{|J(q)|}{\rad|J(q)|}\gg_f |f'(q)|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take the product of $Y-\beta$ over the distinct values $\beta=f(\alpha)$
+with $f'(\alpha)=0$. This set is nonempty since $k\ge2$, and is invariant
+under the Galois group of a splitting field of $f'$. Thus the product
+has rational coefficients. Clear denominators and remove the content.
+At a root $\gamma$ of $J$, exactly one factor vanishes. The multiplicity
+of $J$ there is $e_f(\gamma)$ and that of $f'$ is $e_f(\gamma)-1$,
+including the case of an unramified preimage. Every zero of $f'$ occurs.
+Consequently $J/f'$ has simple roots precisely at the roots of $J$.
+Since $e_f(\gamma)\le k$, we have $J\mid(J/f')^k$ over $\Q$.
+Clearing denominators gives \eqref{eq:div}, with $J_0$ a scalar multiple
+of $J/f'$. Every prime dividing the nonzero value $J(q)$ divides
+$c_3J_0(q)$, so $\rad|J(q)|\le |c_3J_0(q)|$. Now use the first identity.
+\end{proof}
+
+For integers $A,B,C$ with $(A,B)=1$ consider
+$F(u,v)=D(Au+Bv+C)$. At a point with $Au+Bv+C=f(q)$ and $J(q)\ne0$
+we obtain
+\begin{align}
+ \gcd(F,F_u,F_v)&=\gcd(D(f(q)),D'(f(q)))\mid
+        |\Res(D,D')|,\label{eq:gcd}\\
+ D_F(u,v)/\rad|F(u,v)|&\gg_f |f'(q)|.\label{eq:key}
+\end{align}
+Indeed the derivatives are $A D'$ and $B D'$ at the argument in question.
+An integral polynomial combination of $D$ and $D'$ equals the nonzero
+resultant, by the adjugate of the Sylvester matrix. Thus \eqref{eq:rad}
+gives \eqref{eq:key} with a constant independent of the linear form.
+
+\begin{lemma}[Weighted projection]\label{lem:projection}
+Assume Lemma~\ref{lem:B}. Let $k,d\ge1$ be integers. Suppose
+$H(q,t)\in\C[q,t]$ has nonzero coefficient of $q^{kd}$ and each of its
+monomials $q^jt^i$ satisfies $j+ki\le kd$. If $X\ge2$, $B_0>0$,
+$1\le T_0\le X^{B_0}$ and $\eta>0$, then the number of distinct first
+coordinates of integral points satisfying
+\[
+ H(q,t)=0,\qquad |q|\le X^{B_0},\qquad |t|\le T_0
+\]
+is $O_{k,d,B_0,\eta}(X^\eta(1+T_0^{1/k}))$.
+The same bound counts pairs in any subset with injective first projection.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:B} with $P_0=X$ and total degree bound $kd$.
+A singleton or a piece with constant $L$ gives just one first coordinate.
+Otherwise $a=\deg L\ge1$ and $H(L,T)=0$ identically.
+If $T=0$ or $\deg T=b<ka$, all terms with $i>0$ vanish or have degree
+\[
+ aj+bi<a(j+ki)\le akd .
+\]
+Among the pure powers of $L$ only $L^{kd}$ reaches degree $akd$.
+Its nonzero leading coefficient cannot cancel. Thus $T\ne0$ and
+$k\le ka\le b\le kd$.
+
+Write $T(w)=\lambda\prod_{j=1}^b(w-\zeta_j)$ over $\C$.
+Since $|\lambda|\ge1$, any $w$ in the piece lies within $T_0^{1/b}$
+of at least one root. Projecting these discs onto the real line gives
+at most $b(1+2T_0^{1/b})\le kd(1+2T_0^{1/k})$ integers.
+Summing over the pieces proves the assertion.
+\end{proof}
+
+The projection matters. A vertical component could contain all the
+integers in a column, as for $H=(q-q_0)^{kd}$. Off the at most $kd$
+columns where $H(q,\cdot)$ vanishes identically, each column has at most
+$kd$ points. In our application each $q$ supplies at most one point even
+in an exceptional column.
+
+\begin{lemma}[Change of coordinates]\label{lem:change}
+Let $A,B,C$ be integers with $(A,B)=1$, and let $P\in\Q[u,v]$
+have total degree $d\ge1$. There is $s\in\{0,\ldots,d+1\}$ such that
+every solution of
+\[
+ P(u,v)=0,\qquad Au+Bv+C=f(q)
+\]
+gives a point $(q,u+sv)$ on an equation satisfying
+Lemma~\ref{lem:projection}.
+\end{lemma}
+\begin{proof}
+Multiply $P$ by a common denominator. If $P_d$ is its highest homogeneous
+part, then $P_d(-s,1)$ is a nonzero polynomial in $s$ of degree at most
+$d$. Also $B-sA$ is not identically zero. Among the $d+2$ candidates
+we may therefore choose $s$ with $P_d(-s,1)\ne0$ and $\delta=B-sA\ne0$.
+Writing $t=u+sv$, we obtain
+\[
+ H(q,t)=\delta^d P\left(
+   \frac{Bt-s(f(q)-C)}{\delta},
+   \frac{f(q)-C-At}{\delta}\right).
+\]
+The two arguments recover $u$ and $v$. The displayed expression has
+integral coefficients. Giving $q$ weight one and $t$ weight $k$,
+both numerators have weight at most $k$, so the weight is at most $kd$.
+The coefficient of $q^{kd}$ is $P_d(-s,1)\lc(f)^d$, as required.
+\end{proof}
+
+\section{Counting a short interval of fractions}\label{sec:count}
+Fix $0<\tau\le1/4$ and $\eta>0$. Consider $X/2<q\le X$ with $X$
+sufficiently large in terms of the fixed data. Thus
+\[
+ f(q)\asymp_f X^k,\qquad |f'(q)|\asymp_f X^{k-1},\qquad J(q)\ne0,
+\]
+by the leading terms of these fixed polynomials. Suppose $N\ge X^{k+1}$.
+Fix a real interval of length $1/N$ with centre $\theta$. Each $q$ has
+at most one reduced fraction in the interval, since $f(q)<N$. We count
+the inputs $q$, retaining repetitions of the modulus.
+
+\subsection{A lattice basis}
+Apply the real linear map
+\[
+ (b,a)\longmapsto (b,N(a-\theta b))
+\]
+to $\Z^2$. The image lattice has covolume $N$. Let $e_1=(A,A')$ and
+$e_2=(B,B')$ denote the integral preimages of a reduced basis, and let
+$\lambda_1,\lambda_2$ be the Euclidean lengths of the images. For clarity,
+choose a shortest nonzero image first. This exists by discreteness and the
+chosen vector is primitive. Complete it by B\'ezout to a basis of
+determinant one before applying the map. Subtracting a nearest integer
+multiple of the first vector from the second makes the absolute scalar
+product of their images at most $\lambda_1^2/2$. Thus
+\[
+ 1\le\lambda_1\le\lambda_2,\qquad
+ N\le\lambda_1\lambda_2\le 2N/\sqrt3,\qquad (A,B)=1.
+\]
+The first inequality follows from the integral first coordinate and $N\ge1$,
+and the product bounds follow by squaring the area formula.
+
+Every hit $(b,a)=(f(q),a)=x e_1+y e_2$ has image length at most
+$R=C_f X^k$, for a fixed $C_f\ge1$. By determinants,
+\[
+ |x|\le I=R\lambda_2/N,\qquad |y|\le J_*=R\lambda_1/N.
+\]
+If all $y$ vanish, primitivity forces $|x|=1$ and $b>0$ determines its
+sign. There is at most one modulus, hence at most $k$ inputs.
+Otherwise $J_*\ge1$, giving
+\begin{equation}\label{eq:area}
+ 1\le J_*\le I,\qquad IJ_*\ll_f X^{2k}/N\le X^{k-1},
+ \qquad |A|,|B|\le\lambda_2\le 2R/\sqrt3 .
+\end{equation}
+In particular this case cannot occur for $N$ larger than a suitable
+constant times $X^{2k}$. No upper cutoff on $N$ is needed.
+
+\subsection{Obtaining a strict saving in area}
+Put $L=X^\tau$. For $|x|\le I$, take
+$j=\lfloor x L/I\rfloor$ and $x_0=\lfloor j I/L\rfloor$. Then
+$|j|\le L+1$ and $|x-x_0|\le 1+I/L$. Use the same rule for $y$ and
+$J_*$. There are $O(L^2)$ choices of centres. In each occupied box write
+\[
+ u=x-x_0,\quad v=y-y_0,\quad U=1+I/L,\quad W=1+J_*/L,\quad
+ C=Ax_0+By_0 .
+\]
+We have $|u|\le U$, $|v|\le W$, $Au+Bv+C=f(q)$ and
+\begin{equation}\label{eq:subbox}
+ UW\le 1+3IJ_*/L\ll_f X^{k-1-\tau}.
+\end{equation}
+This uses only $I,J_*,L\ge1$ and $k-1-\tau>0$, and so also treats
+boxes with one or both sides bounded.
+
+On a fixed box take $F(u,v)=D(Au+Bv+C)$. The polynomial is nonzero,
+since the linear part is nonzero. The two centres have sizes $O(I)$ and
+$O(J_*)$, respectively. Thus $|C|\ll_f X^{2k-1}$ by \eqref{eq:area}.
+Each coefficient of $F$ is $O_f((1+|A|+|B|+|C|)^{\deg D})$ by expansion.
+Consequently the side bounds and coefficient bounds are at most $X^{B_1}$
+for some fixed $B_1\ge1$. At each hit, \eqref{eq:key} and
+\eqref{eq:subbox} give, for large $X$,
+\[
+ D_F(u,v)/\rad|F(u,v)|\ge c_f X^{k-1}>UW X^{\tau/2}
+\]
+with a fixed $c_f>0$. Lemma~\ref{lem:A} with $P_0=X$,
+$\mathcal S=\varnothing$, $\xi=\tau/2$ yields a nonzero $P\in\Q[u,v]$
+vanishing at the hits, of degree $d\le r=O_{f,\tau}(1)$.
+The degree is positive in an occupied box.
+
+\subsection{Completing the count}
+Apply Lemma~\ref{lem:change}. We have
+\[
+ |t|\le T_0=(d+2)\max(U,W)\ll_{f,\tau}IJ_*
+ \ll_{f,\tau} X^{2k}/N .
+\]
+In particular $T_0\le X^{B_0}$ for some fixed $B_0\ge1$. Lemma~\ref{lem:projection}
+bounds the number of inputs in the box by
+$O_{f,\tau,\eta}(X^\eta(1+X^2 N^{-1/k}))$, taking the maximum over
+$1\le d\le r$. This counts every reduced hit, because there is at most
+one numerator per input and the basis coordinates are unique.
+Summing over the boxes, including the separate collinear case, gives
+\begin{equation}\label{eq:local}
+ \#\{\mathrm{hits\ with\ }X/2<q\le X\}
+ \ll_{f,\tau,\eta}X^{2\tau+\eta}(1+X^2 N^{-1/k}).
+\end{equation}
+
+For $N\ge Q^{k+1}$ take $X=Q/2^j$, $j\ge0$, until $X$ drops below the
+fixed threshold. All remaining inputs together contribute $O_{f,\tau,\eta}(1)$
+by summing their moduli. Since $2\tau+\eta>0$, the sum in \eqref{eq:local}
+is bounded by a geometric series. Taking $\tau=\min(1/4,\eps/4)$,
+$\eta=\eps/4$ gives the uniform occupancy bound
+\begin{equation}\label{eq:occ}
+ \sup_{\theta\in\R}\#
+ \left\{(q,a):\left|\frac{a}{f(q)}-\theta\right|\le\frac{1}{2N}\right\}
+ \ll_{f,\eps} Q^\eps(1+Q^2N^{-1/k}),
+\end{equation}
+where the indices are those in \eqref{eq:def}. A wrapped interval on
+the circle is covered by two ordinary intervals of the same length.
+
+\paragraph{Monomials with a constant shift.}
+For $f(X)=X^k+c$ the first reduction also follows from Davidson and Wooley
+\cite[Lemma 2.1]{DW}. Indeed, take the centre modulo one by translating
+numerators, put $v=q^k$ and absorb the nearest integer to $\theta c$
+into the numerator. The resulting strip is $|n-\theta v-z|\ll_f X^{-1}$
+with $|\theta|\le1$ and $|z|\le1/2$. Subdivide it into
+$O_f(X^\tau)$ strips of half-width $\Delta=X^{-1-\tau}$.
+Their shifts have absolute value at most two for large $X$, and
+$\rad v\le X$, $X\Delta=X^{-\tau}$. These are the required hypotheses
+with scale $X$. The resulting bounded-degree equations in $(v,n)$
+remain nonzero under the invertible affine change to basis coordinates.
+This supplies the reduction for this special case. The role of $D$ in our
+argument is to make the reduction work for general $f$.
+
+\section{From clusters to the large sieve}\label{sec:sieve}
+For completeness, we give the analytic comparisons used in both
+directions. Let $x_i\in(0,1]$ be a finite indexed family with possible
+repetitions. Suppose each interval of length $1/N$ contains at most $K$
+members counted with multiplicity. Then
+\begin{equation}\label{eq:sample}
+ \sum_i |S(x_i)|^2\le (1+4\pi)NK E.
+\end{equation}
+Indeed $G(x)=e(-Mx)S(x)$ has frequencies $1,\ldots,N$. For
+$g=|G|^2$ and each of the $N$ cells $I=(j/N,(j+1)/N]$ of $(0,1]$,
+integration of $g(x)\le g(y)+\int_I |g'|$ in $y$ yields
+\[
+ \sup_I g\le N\int_I g+\int_I |g'|.
+\]
+By orthogonality $\int_0^1 g=E$ and $\int_0^1|G'|^2\le (2\pi N)^2E$.
+Since $|g'|\le2|G||G'|$, Cauchy--Schwarz gives
+$\int_0^1 |g'|\le4\pi NE$. Summing the cell bounds with multiplicity at
+most $K$ proves \eqref{eq:sample}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use \eqref{eq:occ} in \eqref{eq:sample} for the indexed family of
+\eqref{eq:def} and take the supremum.
+\end{proof}
+
+Conversely, if $L$ members obey $|x_i-\theta|\le1/(8N)$, set
+$M=0$ and $z_n=e(-n\theta)$ for $1\le n\le N$. For each such member
+all summands have real part at least $1/2$, so
+\begin{equation}\label{eq:lower}
+ \sup_{M,z: \ E>0}E^{-1}\sum_i |S(x_i)|^2\ge NL/4 .
+\end{equation}
+A single frequency gives the sharper lower bound $N$ by taking it as
+$\theta$.
+
+\subsection{A direct cluster for shifted powers}
+\begin{proof}[Proof of Corollary~\ref{th:power}]
+The upper bound follows from Theorem~\ref{th:main}. For the lower bound
+we give a construction that allows both signs of $r$ and $c$. Take $Q$
+large enough that for $Q/2<q\le Q$ we have
+$f(q)\ge2$ and $f(q)\ge c_0 Q^k$ with $0<c_0\le1$ fixed. Write
+\[
+ t=\left(\frac{16N}{c_0 Q^k}\right)^{1/k},\qquad
+ D_0=1+b|c|\lceil t\rceil .
+\]
+Then $t\ge1$, $t\le D_0\ll_f t$, and $(D_0,bc)=1$.
+If $D_0>Q/2$, we have $Q^2N^{-1/k}\ll_f1$ and the single-frequency
+bound suffices. Otherwise the class $bq+r\equiv0\pmod{D_0}$ contains
+at least $\lfloor Q/(2D_0)\rfloor\ge Q/(4D_0)$ integers in the given interval.
+For all of them $f(q)\equiv c\pmod{D_0^k}$. Fix $1\le u<D_0^k$ with
+$uc\equiv1\pmod{D_0^k}$, and take
+\[
+ A_q=\frac{u f(q)-1}{D_0^k},\qquad
+ \frac{A_q}{f(q)}=\frac{u}{D_0^k}-\frac{1}{D_0^k f(q)}.
+\]
+The numerator is integral and lies strictly between zero and $f(q)$.
+The identity $u f(q)-D_0^k A_q=1$ guarantees coprimality.
+The error is at most $1/(16N)$. By \eqref{eq:lower} the cluster gives
+$\gg_f NQ/D_0\gg_f Q^2N^{1-1/k}$. Combine this with $N$.
+For bounded $Q$ with any positive modulus, $Q^2N^{-1/k}\ll_f1$,
+so again one frequency suffices. At $k=3$, $N=Q^4$, the second term
+is $Q^{2+8/3}$, giving the claimed exponent.
+\end{proof}
+
+\section{The multivariate family}\label{sec:product}
+\begin{proof}[Proof of Theorem~\ref{th:multi}]
+Put $Y=q_1\cdots q_\ell$. A represented value determines $Y$ uniquely
+by positivity. Each coordinate divides $Y$, so the number of tuples
+with this value is at most $\tau(Y)^\ell$, where $\tau(n)$ is the
+number of positive divisors. For each $\delta>0$ we have
+$\tau(n)\ll_\delta n^\delta$. Indeed, for $p^\delta\ge2$ and $a\ge0$,
+$a+1\le2^a\le p^{\delta a}$. For each of the remaining finitely many
+primes the sequence $(a+1)p^{-\delta a}$ is bounded. Multiply over the prime
+factorisation of $n$. Since $Y<(2Q)^\ell$, the choice
+$\delta=\eps/\ell^2$ proves the asserted multiplicity estimate.
+
+For the upper bound put $R=(2Q)^\ell$, $g(X)=X^h+1$ and
+$N'=\lceil 2^{k+\ell}N\rceil$. Then
+$R^{h+1}\le N'\ll_{h,\ell}N$. Grouping by $Y$ and extending the
+coefficients by zeros gives
+\[
+ \Delta_P^{\mathrm{box}}(Q,N)\le r_P^*(Q)\Delta_g(R,N')
+ \ll_{h,\ell,\eps}Q^{\eps/2}R^{\eps/(2\ell)}
+       \bigl(N'+R^2(N')^{1-1/h}\bigr).
+\]
+Here Theorem~\ref{th:main} applies when $h\ge3$, and
+\cite[Theorem 3(i)]{BCLZ} applies unconditionally when $h=2$.
+The latter is stated for integer $R$, so use $\lfloor R\rfloor$ in that
+case. This proves the upper bound in \eqref{eq:multi}.
+
+For the lower bound let
+\[
+ t=\left(16N/Q^k\right)^{1/k},\qquad d=\lceil t\rceil .
+\]
+Then $1\le t\le d\le2t$. If $d>Q/2$, then
+$Q^{2\ell}N^{-1/h}=16^{1/h}(Q/t)^\ell\ll_{h,\ell}1$,
+and one frequency suffices. Such a frequency always exists by choosing
+all coordinates equal to $\lceil Q\rceil$ and numerator one.
+
+If $d\le Q/2$, require $d\mid q_i$ for every $i$. Each half-open
+interval contains at least $\lfloor Q/d\rfloor\ge Q/(2d)$ multiples.
+For each of the resulting tuples take
+\[
+ b=Y^h+1,\qquad a=(Y/d^\ell)^h,\qquad
+ \frac{a}{b}=\frac{1}{d^k}-\frac{1}{d^k b}.
+\]
+Here $b-d^k a=1$ gives coprimality, $1\le a<b$, and
+$d^k b\ge d^k Q^k\ge16N$. The cluster around $1/d^k$ therefore supplies,
+by \eqref{eq:lower},
+\[
+ \Delta_P^{\mathrm{box}}(Q,N)\gg_\ell N(Q/d)^\ell
+ \gg_{h,\ell}Q^{2\ell}N^{1-1/h}.
+\]
+The tuples count even when some products coincide. Combining the two lower bounds gives \eqref{eq:multi}.
+At the rounded critical length, $Q^{2\ell}N^{-1/h}\asymp Q^{\ell(1-1/h)}$
+and $r_P^*(Q)=Q^{o(1)}$, proving the stated excess.
+\end{proof}
+
+\paragraph{Scope of the formal verification.}
+The accompanying Lean development takes Lemmas~\ref{lem:A} and~\ref{lem:B}
+as explicit hypotheses. The deduction of these two statements from
+\Voj{} is left to the cited preprints. For $h=2$ the formal upper bound
+uses the same conditional route as for larger $h$. The unconditional
+reference for the quadratic case and the historical comparisons are separate
+from that deduction.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}
