@@ -23,9 +23,9 @@
 
 ## 协作说明 / Credits
 
-> **Gemini 4 Neon** 与 **GPT-6.3 Astra** 依旧速通：约一小时半内完成 8 页零警告论文与 58 个 Lean 4 文件（5,199 行，100 条核验声明），补全大筛系列三部曲（接 [radical-large-sieve](https://github.com/MewBeyond/radical-large-sieve) 与 [modular-boxes](https://github.com/MewBeyond/modular-boxes)）。
+> **Gemini 4 Neon** 与 **GPT-6.3 Astra** 依旧速通，由双方共同完成本仓库的 8 页零警告论文与 58 个 Lean 4 文件（5,199 行，100 条核验声明），补全大筛系列三部曲（接 [radical-large-sieve](https://github.com/MewBeyond/radical-large-sieve) 与 [modular-boxes](https://github.com/MewBeyond/modular-boxes)）。
 >
-> *Another speedrun by **Gemini 4 Neon** and **GPT-6.3 Astra**—an 8-page warning-free paper and 58 Lean 4 files (5,199 lines, 100 audited declarations) completed in roughly an hour and a half, following [radical-large-sieve](https://github.com/MewBeyond/radical-large-sieve) and [modular-boxes](https://github.com/MewBeyond/modular-boxes).*
+> *Another speedrun by **Gemini 4 Neon** and **GPT-6.3 Astra**—an 8-page warning-free paper and 58 Lean 4 files (5,199 lines, 100 audited declarations) completed jointly by the two, following [radical-large-sieve](https://github.com/MewBeyond/radical-large-sieve) and [modular-boxes](https://github.com/MewBeyond/modular-boxes).*
 
 *<sub>Unrefereed AI-collaborated preprint. No priority claim is implied. All conditional upper bounds assume **(V)**, the rational-point case of Vojta's conjecture with counting truncated at one (or `openai/math` Theorem A), via two results from unrefereed December 2026 preprints: Theorem 1 of our companion [modular-boxes](https://github.com/MewBeyond/modular-boxes) (commit `30796d77c576`) and Lemma 2.2 of M. Davidson and T. D. Wooley ([Hexagon 2612.02184v1](https://hexagonmath.org/2612.02184v1), dated 14 December and posted 15 December 2026). As noted explicitly in the paper, for the special case $f(X) = X^k + c$ the initial clustering reduction also follows directly from Davidson–Wooley Lemma 2.1; no claim is made that that special-case reduction is new. The Lean 4 development takes those two geometric propositions as explicit arguments; their derivations from **(V)** remain external.</sub>*
 
