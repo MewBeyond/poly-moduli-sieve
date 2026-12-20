@@ -67,7 +67,7 @@ $$
 \Delta_f(Q, N) \ll_{f, \varepsilon} Q^{k + 2 - 1/k + \varepsilon},
 $$
 
-  strictly improving $Q(Q^k + N)$ on $Q^{k + 1 - 1/k} < N < Q^{k+1}$ (no sharpness is claimed here).
+  giving a strict power saving over $Q(Q^k + N)$ on every closed exponent subinterval $`Q^{k + 1 - 1/k + \delta} \le N < Q^{k+1}`$ for any fixed $`\delta > 0`$ (no sharpness is claimed here).
 - **Theorem 4 (Multivariate product family):** For fixed integers $\ell \ge 1$, $h \ge 2$, $P(\vec{X}) = (X_1 \cdots X_\ell)^h + 1$, $k = h\ell$, and $\vec{q} \in [Q, 2Q)^\ell \cap \mathbb{Z}^\ell$, one has $`r_P^*(Q) \ll_{\ell, \varepsilon} Q^\varepsilon`$ and, for all $`Q \ge 2`$ and $`N \ge Q^{k+\ell}`$,
 
 $$
